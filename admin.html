@@ -29,6 +29,7 @@ canvas{display:block;width:100%;max-width:720px;margin:auto;background:#fff;touc
 <h2>Add a book</h2><form id="add"><input id="title" placeholder="Title" required><input id="author" placeholder="Author"><select id="alang"></select><input id="file" type="file" accept="application/pdf" required><button class="main">Upload book</button></form>
 <h2>Books</h2><div id="manage"></div></section></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
 const KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlhemxoZmVxandnYXZ1b2tseHl1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg2ODA0NjMsImV4cCI6MjExNDI1NjQ2M30.0--3si7QcLmXoJWyUeZ_4wqhj-C8o3WTdbKXmHZumu4";
 const db=supabase.createClient("https://yazlhfeqjwgavuoklxyu.supabase.co",KEY),$=id=>document.getElementById(id);
@@ -37,12 +38,20 @@ for(const l of LANGS)$("alang").add(new Option(l));
 const say=t=>$("msg").textContent=t||"";
 const check=r=>{if(r.error){say(r.error.message);throw r.error}return r.data};
 function el(tag,box,props){const e=Object.assign(document.createElement(tag),props);box.append(e);return e}
+pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+async function coverOf(blob){
+ const doc=await pdfjsLib.getDocument({data:await blob.arrayBuffer(),isEvalSupported:false}).promise,p=await doc.getPage(1);
+ const v=p.getViewport({scale:300/p.getViewport({scale:1}).width}),c=document.createElement("canvas");c.width=v.width;c.height=v.height;
+ await p.render({canvasContext:c.getContext("2d"),viewport:v}).promise;doc.destroy();return c.toDataURL("image/jpeg",.75)}
 async function load(){
  const books=check(await db.from("books").select().order("created_at",{ascending:false}));
  const files=check(await db.storage.from("books").list("",{limit:1000}));
  const mb=files.reduce((n,f)=>n+(f.metadata?.size||0),0)/1048576;
  const r=await db.from("reading_days").select("user_id").gte("day",new Date(Date.now()-6*864e5).toLocaleDateString("en-CA"));
  $("stats").textContent="";for(const t of [books.length+" books",mb.toFixed(1)+" MB of 1024 MB used",r.error?"":new Set(r.data.map(x=>x.user_id)).size+" readers in 7 days"])if(t)el("span",$("stats"),{textContent:t});
+ for(const b of books.filter(x=>!x.cover)){
+  say("Making cover for "+b.title+"…");
+  try{const cover=await coverOf(check(await db.storage.from("books").download(b.path)));check(await db.from("books").update({cover}).eq("id",b.id));b.cover=cover;say()}catch(e){say("Could not make a cover for "+b.title)}}
  $("manage").textContent="";
  for(const b of books){
   const row=el("div",$("manage"),{className:"row"});
@@ -53,8 +62,9 @@ async function load(){
   el("button",row,{textContent:b.published?"Hide":"Publish",onclick:()=>set({published:!b.published})});
   el("button",row,{textContent:"Delete",onclick:async()=>{if(!confirm("Delete "+b.title+"?"))return;check(await db.storage.from("books").remove([b.path]));check(await db.from("books").delete().eq("id",b.id));load()}})}}
 $("add").onsubmit=async e=>{e.preventDefault();say("Uploading…");const language=$("alang").value,path=crypto.randomUUID()+".pdf";
+ const cover=await coverOf($("file").files[0]).catch(()=>null);
  check(await db.storage.from("books").upload(path,$("file").files[0],{contentType:"application/pdf"}));
- const r=await db.from("books").insert({title:$("title").value,author:$("author").value,language,dir:["Arabic","Urdu"].includes(language)?"rtl":"ltr",path});
+ const r=await db.from("books").insert({title:$("title").value,author:$("author").value,language,cover,dir:["Arabic","Urdu"].includes(language)?"rtl":"ltr",path});
  if(r.error)await db.storage.from("books").remove([path]);check(r);e.target.reset();say("Book added.");load()};
 async function start(){
  const {data}=await db.auth.getSession();$("panel").hidden=true;$("out").hidden=!data.session;$("login").hidden=!!data.session;
