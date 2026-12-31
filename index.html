@@ -18,12 +18,11 @@ canvas{width:100%;background:#fff;touch-action:pan-y;box-shadow:0 2px 14px #0004
 <form id="auth" hidden><input id="email" type="email" placeholder="Email" required><input id="pass" type="password" placeholder="Password (8 or more characters)" minlength="8" required><button class="main" value="in">Log in</button><button value="up">Create account</button></form>
 <section id="lib" hidden>
 <div class="row"><input id="find" placeholder="Search title or author"><select id="lang"><option value="">All languages</option></select></div>
-<div id="shelf"></div>
-<details id="admin" hidden><summary>Admin: add or remove books</summary>
-<form id="add"><input id="title" placeholder="Title" required><input id="author" placeholder="Author"><select id="alang"></select><input id="file" type="file" accept="application/pdf" required><button class="main">Upload book</button></form><div id="manage"></div></details>
+<p id="streak"></p><div id="shelf"></div>
+<p><a id="admin" href="admin.html" hidden>Open admin page</a></p>
 </section>
 <section id="reader" hidden>
-<div class="row"><button id="back">Library</button><button id="prev">Previous</button><span id="num"></span><button id="next">Next</button></div>
+<div class="row"><button id="back">Library</button><button id="prev">Previous</button><span id="num"></span><button id="next">Next</button><button id="say">Listen</button></div>
 <canvas id="cv"></canvas>
 </section>
 </main>
@@ -34,46 +33,63 @@ const KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6
 const db=supabase.createClient("https://yazlhfeqjwgavuoklxyu.supabase.co",KEY),$=id=>document.getElementById(id);
 pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 const LANGS=["Arabic","English","Urdu","Hindi","Kannada","Malayalam","Tamil"];
-for(const l of LANGS){$("lang").add(new Option(l));$("alang").add(new Option(l))}
+for(const l of LANGS)$("lang").add(new Option(l));
 let books=[],book,pdf,page=1,user,busy=false;
 const say=t=>$("msg").textContent=t||"";
 const check=r=>{if(r.error){say(r.error.message);throw r.error}return r.data};
-function view(v){for(const x of ["auth","lib","reader"])$(x).hidden=x!==v;$("out").hidden=v==="auth"}
+function view(v){speechSynthesis?.cancel();for(const x of ["auth","lib","reader"])$(x).hidden=x!==v;$("out").hidden=v==="auth"}
 function button(box,text,fn,cls){const b=document.createElement("button");b.textContent=text;b.className=cls||"";b.onclick=fn;box.append(b)}
 async function load(){
  view("lib");books=check(await db.from("books").select().order("created_at",{ascending:false}));
- $("admin").hidden=!check(await db.rpc("is_admin"));draw()}
+ $("admin").hidden=!check(await db.rpc("is_admin"));draw();streak()}
 function draw(){
- const q=$("find").value.toLowerCase(),l=$("lang").value;$("shelf").textContent="";$("manage").textContent="";
+ const q=$("find").value.toLowerCase(),l=$("lang").value;$("shelf").textContent="";
  for(const b of books){
-  if((!l||b.language===l)&&(b.title+" "+(b.author||"")).toLowerCase().includes(q))button($("shelf"),b.title,()=>open_(b),"book");
-  button($("manage"),"Delete "+b.title,async()=>{if(!confirm("Delete "+b.title+"?"))return;check(await db.storage.from("books").remove([b.path]));check(await db.from("books").delete().eq("id",b.id));load()})}
+  if((!l||b.language===l)&&(b.title+" "+(b.author||"")).toLowerCase().includes(q))button($("shelf"),b.title,()=>open_(b),"book");}
  if(!$("shelf").children.length)$("shelf").textContent="No books here yet."}
+async function streak(){
+ const r=await db.from("reading_days").select("day").eq("user_id",user.id);if(r.error)return;
+ const days=new Set(r.data.map(x=>x.day)),d=new Date(),key=()=>d.toLocaleDateString("en-CA");let n=0;
+ if(!days.has(key()))d.setDate(d.getDate()-1);
+ while(days.has(key())){n++;d.setDate(d.getDate()-1)}
+ const badge=days.size>=30?"Consistent Scholar":days.size>=7?"Seeker of Knowledge":days.size?"First Step":"";
+ $("streak").textContent=n+" day streak"+(badge?", badge: "+badge:"")}
+async function bytes(b){
+ const store=window.caches&&await caches.open("wol-books"),key=location.origin+"/book/"+b.path;
+ let r=store&&await store.match(key);
+ if(!r){const {signedUrl}=check(await db.storage.from("books").createSignedUrl(b.path,600));
+  r=await fetch(signedUrl);if(!r.ok){say("Could not download the book.");throw r.status}
+  if(store)await store.put(key,r.clone()).catch(()=>{})}
+ return r.arrayBuffer()}
 async function open_(b){
  say("Opening…");book=b;
- const {signedUrl}=check(await db.storage.from("books").createSignedUrl(b.path,600));
- pdf=await pdfjsLib.getDocument({url:signedUrl,isEvalSupported:false,disableRange:true}).promise;
+ pdf=await pdfjsLib.getDocument({data:await bytes(b),isEvalSupported:false}).promise;
  const p=check(await db.from("progress").select("page").eq("book_id",b.id).maybeSingle());
  page=p?p.page:1;view("reader");say();render()}
 async function render(){
- busy=true;const p=await pdf.getPage(page),v=p.getViewport({scale:2}),c=$("cv");
+ busy=true;speechSynthesis?.cancel();const p=await pdf.getPage(page),v=p.getViewport({scale:2}),c=$("cv");
  c.width=v.width;c.height=v.height;await p.render({canvasContext:c.getContext("2d"),viewport:v}).promise;
  c.style.setProperty("--a",book.dir==="rtl"?"70deg":"-70deg");c.style.transformOrigin=book.dir==="rtl"?"right":"left";
  c.classList.remove("turn");void c.offsetWidth;c.classList.add("turn");
  $("num").textContent=page+" / "+pdf.numPages;busy=false;
- check(await db.from("progress").upsert({user_id:user.id,book_id:book.id,page}))}
+ check(await db.from("progress").upsert({user_id:user.id,book_id:book.id,page}));
+ await db.from("reading_days").upsert({user_id:user.id,day:new Date().toLocaleDateString("en-CA")},{ignoreDuplicates:true})}
+$("say").onclick=async()=>{
+ if(!window.speechSynthesis)return say("Read-aloud is not available on this device.");
+ if(speechSynthesis.speaking)return speechSynthesis.cancel();
+ const text=(await(await pdf.getPage(page)).getTextContent()).items.map(x=>x.str).join(" ").trim();
+ if(!text)return say("This page has no readable text. It may be a scanned image.");
+ const u=new SpeechSynthesisUtterance(text);
+ u.lang={Arabic:"ar-SA",English:"en-IN",Urdu:"ur-PK",Hindi:"hi-IN",Kannada:"kn-IN",Malayalam:"ml-IN",Tamil:"ta-IN"}[book.language];
+ speechSynthesis.speak(u)};
 function go(d){if(!busy&&page+d>=1&&page+d<=pdf.numPages){page+=d;render()}}
-$("prev").onclick=()=>go(-1);$("next").onclick=()=>go(1);$("back").onclick=()=>view("lib");
+$("prev").onclick=()=>go(-1);$("next").onclick=()=>go(1);$("back").onclick=()=>{view("lib");streak()};
 let x0;$("cv").onpointerdown=e=>x0=e.clientX;$("cv").onpointerup=e=>{const d=e.clientX-x0;if(Math.abs(d)>40)go((d<0?1:-1)*(book.dir==="rtl"?-1:1))};
 $("find").oninput=$("lang").onchange=draw;
 $("theme").onchange=e=>document.body.dataset.t=e.target.value;
 $("auth").onsubmit=async e=>{e.preventDefault();say("Please wait…");const c={email:$("email").value,password:$("pass").value};
  if(e.submitter.value==="up"){const d=check(await db.auth.signUp({...c,options:{emailRedirectTo:location.href.split("#")[0]}}));if(!d.session)say("Check your email to confirm your account.")}
  else check(await db.auth.signInWithPassword(c))};
-$("add").onsubmit=async e=>{e.preventDefault();say("Uploading…");const language=$("alang").value,path=crypto.randomUUID()+".pdf";
- check(await db.storage.from("books").upload(path,$("file").files[0],{contentType:"application/pdf"}));
- const r=await db.from("books").insert({title:$("title").value,author:$("author").value,language,dir:["Arabic","Urdu"].includes(language)?"rtl":"ltr",path});
- if(r.error)await db.storage.from("books").remove([path]);check(r);e.target.reset();say("Book added.");load()};
-$("out").onclick=()=>db.auth.signOut();
+$("out").onclick=async()=>{await window.caches?.delete("wol-books");db.auth.signOut()};
 db.auth.onAuthStateChange((ev,s)=>setTimeout(()=>{const id=s?.user.id;if(ev!=="SIGNED_OUT"&&id&&id===user?.id)return;user=s?.user;if(user){say();load()}else view("auth")}));
 </script></body></html>
