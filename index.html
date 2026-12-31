@@ -27,7 +27,7 @@ body.full{overflow:hidden}body.full header,body.full #msg,body.full #reader .row
 body.full #host{position:fixed;inset:0;margin:0;z-index:9;background:#000;display:flex;align-items:center;justify-content:center}
 body.full #exit{display:block;position:fixed;z-index:10;top:calc(10px + env(safe-area-inset-top,0px));right:10px;background:#000a;color:#fff;transition:opacity .4s}
 body.full #exit.gone{opacity:0;pointer-events:none}
-#reader{padding-bottom:70px}#host{display:flex;overflow:auto;max-height:calc(100vh - 150px)}#host canvas{margin:auto;flex:none}
+#reader{padding-bottom:70px}#host{display:flex;overflow:auto;max-height:calc(100vh - 255px)}#host canvas{margin:auto;flex:none}
 #host.zoomed canvas{max-width:none;touch-action:pan-x pan-y}
 #tools{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:10;display:flex;gap:6px;align-items:center;background:#000c;color:#fff;padding:6px 10px;border-radius:30px;white-space:nowrap;transition:opacity .4s}
 #tools button{min-width:44px;background:none;color:#fff;border:0;font-size:1.4rem;padding:4px 10px}#zv{min-width:52px;text-align:center}
@@ -41,6 +41,11 @@ header{box-shadow:0 4px 18px #0003}
 button{border-radius:999px;transition:transform .1s,border-color .2s}button:active{transform:scale(.96)}.book{border-radius:0}
 #seek{width:100%;accent-color:var(--go)}body.full #seek{display:none}
 body.full #host:not(.zoomed) canvas{touch-action:none}
+.grow{flex:1}#menu{position:relative}#menu summary{list-style:none;cursor:pointer;padding:9px 18px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-weight:700}
+#menu summary::-webkit-details-marker{display:none}
+#menu>div{position:absolute;right:0;top:calc(100% + 6px);z-index:20;display:grid;gap:8px;width:220px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px #0004}
+#menu label{display:flex;justify-content:space-between;align-items:center}
+#tools i{width:1px;height:22px;background:#fff5}#num{min-width:58px;text-align:center}
 </style></head><body><main>
 <header><img src="data:image/webp;base64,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" alt=""><h1>Way of Light</h1><select id="theme" aria-label="Theme"><option value="">Light</option><option value="sepia">Sepia</option><option value="dark">Dark</option></select><button id="out" hidden>Log out</button></header>
 <p id="msg" role="status"></p>
@@ -52,8 +57,10 @@ body.full #host:not(.zoomed) canvas{touch-action:none}
 <p><a id="admin" href="admin.html" hidden>Open admin page</a></p>
 </section>
 <section id="reader" hidden>
-<div class="row"><button id="back">Library</button><button id="prev">Previous</button><span id="num"></span><button id="next">Next</button><button id="say">Listen</button><select id="rate" aria-label="Reading speed"><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select><button id="fs">Full screen</button></div>
-<div class="row"><button id="mark">☆ Bookmark</button><select id="marks" aria-label="Bookmarks"></select></div><div id="host"></div><input id="seek" type="range" min="1" value="1" aria-label="Go to page"><div id="tools"><button id="lt" aria-label="Turn left">‹</button><button id="zout" aria-label="Zoom out">−</button><span id="zv">100%</span><button id="zin" aria-label="Zoom in">+</button><button id="rt" aria-label="Turn right">›</button></div><button id="exit" aria-label="Exit full screen">✕</button>
+<div class="row" id="top"><button id="back">← Library</button><span class="grow"></span><button id="say">Listen</button>
+<details id="menu"><summary aria-label="More options">⋮</summary><div>
+<label>Reading speed <select id="rate" aria-label="Reading speed"><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></label><button id="mark">☆ Bookmark</button><select id="marks" aria-label="Bookmarks"></select><button id="fs">Full screen</button></div></details></div>
+<div id="host"></div><input id="seek" type="range" min="1" value="1" aria-label="Go to page"><div id="tools"><button id="lt" aria-label="Turn left">‹</button><span id="num"></span><button id="rt" aria-label="Turn right">›</button><i></i><button id="zout" aria-label="Zoom out">−</button><span id="zv">100%</span><button id="zin" aria-label="Zoom in">+</button></div><button id="exit" aria-label="Exit full screen">✕</button>
 </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -67,7 +74,7 @@ for(const l of LANGS)$("lang").add(new Option(l));
 let books=[],book,pdf,page=1,user,audio;
 const say=t=>$("msg").textContent=t||"";
 const check=r=>{if(r.error){say(r.error.message);throw r.error}return r.data};
-function view(v){if(v!=="reader"){document.body.classList.remove("full");if(document.fullscreenElement)document.exitFullscreen()}speechSynthesis?.cancel();for(const x of ["auth","lib","reader"])$(x).hidden=x!==v;$("out").hidden=v==="auth"}
+function view(v){if(v!=="reader"){document.body.classList.remove("full");if(document.fullscreenElement)document.exitFullscreen()}stopRead();for(const x of ["auth","lib","reader"])$(x).hidden=x!==v;$("out").hidden=v==="auth"}
 function button(box,text,fn,cls){const b=document.createElement("button");b.textContent=text;b.className=cls||"";b.onclick=fn;box.append(b)}
 async function load(){
  view("lib");books=check(await db.from("books").select().order("created_at",{ascending:false}));
@@ -121,7 +128,7 @@ async function build(){
  cv.onpointerdown=down;cv.onpointermove=move;cv.onpointerup=cv.onpointercancel=up;
  await layout()}
 async function layout(){
- const full=document.body.classList.contains("full"),box=full?innerWidth:$("host").clientWidth,tall=full?innerHeight:Math.max(320,innerHeight-190);spread=box>=700&&(!full||innerWidth>innerHeight);
+ const full=document.body.classList.contains("full"),box=full?innerWidth:$("host").clientWidth,tall=full?innerHeight:Math.max(320,innerHeight-285);spread=box>=700&&(!full||innerWidth>innerHeight);
  W=Math.floor(Math.min(box/(spread?2:1),tall/ratio)*zoom);H=Math.floor(W*ratio);
  const C=spread?2*W:W,d=Math.min(devicePixelRatio||1,2,4096/C,4096/H);
  cv.width=C*d;cv.height=H*d;cv.style.width=C+"px";cv.style.height=H+"px";cx.setTransform(d,0,0,d,0,0);
@@ -152,7 +159,7 @@ function finish(done){
  if(done)rustle();
  const step=now=>{if(turn!==T)return;const k=Math.min(1,(now-t0)/ms);T.t=start+(end-start)*(1-(1-k)**3);frame();
   if(k<1)return requestAnimationFrame(step);
-  turn=null;if(done){view_=T.to;page=Math.max(1,pagesOf(view_).find(Boolean));speechSynthesis?.cancel();mark()}show()};
+  turn=null;if(done){view_=T.to;page=Math.max(1,pagesOf(view_).find(Boolean));stopRead();mark()}show()};
  requestAnimationFrame(step)}
 let tapT,drag=null,pan=null,zoom=1;
 function down(e){if(zoom>1){if(e.pointerType==="mouse"){cv.setPointerCapture(e.pointerId);pan={x:e.clientX+$("host").scrollLeft,y:e.clientY+$("host").scrollTop}}return}if(turn)return;cv.setPointerCapture(e.pointerId);clearTimeout(tapT);drag={x:e.clientX,y:e.clientY,at:Date.now(),dx:0,dir:0}}
@@ -189,6 +196,8 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.cont
 $("host").addEventListener("dblclick",()=>{clearTimeout(tapT);setZoom(zoom>1?1:2)});
 $("host").addEventListener("contextmenu",e=>e.preventDefault());
 $("host").addEventListener("wheel",e=>{if(e.ctrlKey){e.preventDefault();setZoom(zoom+(e.deltaY<0?.25:-.25))}},{passive:false});
+document.addEventListener("click",e=>{const m=$("menu");if(!m.contains(e.target)||e.target.id==="fs"||e.target.id==="mark")m.open=false});
+$("marks").addEventListener("change",()=>$("menu").open=false);
 $("mark").onclick=toggleMark;$("marks").onchange=e=>jump(+e.target.value);$("seek").onchange=e=>jump(+e.target.value);
 let rs;onresize=()=>{clearTimeout(rs);rs=setTimeout(()=>{if(!$("reader").hidden&&!turn)layout()},200)};
 function rustle(){
@@ -199,7 +208,7 @@ const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(
 const mkey=()=>"wol-marks-"+book.id;
 function marks(){const m=store(mkey())||[],box=$("marks");box.textContent="";box.add(new Option("Bookmarks ("+m.length+")",""));for(const p of m)box.add(new Option("Page "+p,p));$("mark").textContent=m.includes(page)?"★ Bookmarked":"☆ Bookmark"}
 function toggleMark(){const m=store(mkey())||[];store(mkey(),m.includes(page)?m.filter(p=>p!==page):[...m,page].sort((a,b)=>a-b));marks();navigator.vibrate?.(30)}
-async function jump(p){if(turn||!p)return;page=Math.max(1,Math.min(pdf.numPages,p));view_=viewOf(page);speechSynthesis?.cancel();await show();mark()}
+async function jump(p){if(turn||!p)return;page=Math.max(1,Math.min(pdf.numPages,p));view_=viewOf(page);stopRead();await show();mark()}
 async function mark(){
  store("wol-last",{id:book.id,page});$("seek").max=pdf.numPages;$("seek").value=page;$("seek").dir=book.dir;marks();
  $("num").textContent=page+" / "+pdf.numPages;
@@ -218,6 +227,22 @@ function deva(word){
   else{if(prev===t)out+="्";out+=CONS[t]||t}
   prev=t}
  return out}
+const ARW=Object.fromEntries("allahu:اللَّهُ alladhina:الَّذِينَ ayyuha:أَيُّهَا amanu:آمَنُوا binniyyat:بِالنِّيَّاتِ alamalu:الْأَعْمَالُ allah:اللَّه inna:إِنَّ innama:إِنَّمَا min:مِنْ fi:فِي fee:فِي la:لَا ya:يَا ala:عَلَى wa:وَ ma:مَا man:مَنْ ilaha:إِلَٰهَ illa:إِلَّا qul:قُلْ huwa:هُوَ ahad:أَحَدٌ samad:الصَّمَدُ rabb:رَبِّ rabbi:رَبِّي rahman:الرَّحْمَٰنِ raheem:الرَّحِيمِ rahim:الرَّحِيمِ hamd:الْحَمْدُ lillah:لِلَّهِ lillahi:لِلَّهِ rasool:رَسُول rasul:رَسُول salah:صَلَاة salat:صَلَاة zakat:زَكَاة sawm:صَوْم hajj:حَجّ iman:إِيمَان islam:إِسْلَام quran:قُرْآن deen:دِين ilm:عِلْم amal:عَمَل amalu:الْأَعْمَالُ niyyat:نِيَّات sabr:صَبْر jannah:جَنَّة nabi:نَبِيّ muslim:مُسْلِم alameen:الْعَالَمِينَ maliki:مَالِكِ yawm:يَوْم iyyaka:إِيَّاكَ kitab:كِتَاب hadith:حَدِيث sunnah:سُنَّة".split(" ").map(x=>x.split(":")));
+const ARC={kh:"خ",gh:"غ",sh:"ش",th:"ث",dh:"ذ",aa:"َا",ee:"ِي",ii:"ِي",oo:"ُو",uu:"ُو",ai:"َيْ",au:"َوْ",a:"َ",i:"ِ",u:"ُ",e:"ِ",o:"ُ",b:"ب",c:"ك",d:"د",f:"ف",g:"ج",h:"ه",j:"ج",k:"ك",l:"ل",m:"م",n:"ن",p:"ب",q:"ق",r:"ر",s:"س",t:"ت",v:"ف",w:"و",x:"كس",y:"ي",z:"ز","'":"ع","’":"ع"};
+function arabic(word){
+ let w=word.toLowerCase().replace(/-/g,"");
+ if(ARW[w])return ARW[w];
+ let head="";const al=w.match(/^(al|ar|as|an|at|ad|az|ash)(?=[a-z]{3})/);
+ if(al&&(al[1]==="al"||w.slice(al[1].length).startsWith(al[1].slice(1)))){head="ال";w=w.slice(al[1].length);if(ARW[w])return head+ARW[w].replace(/^ال/,"")}
+ const t=w.match(/kh|gh|sh|th|dh|aa|ee|ii|oo|uu|ai|au|[a-z'’]/g)||[];let out="";
+ t.forEach((c,i)=>{const vowel=/^[aeiou]/.test(c);
+  if(i===0&&vowel)out+=c[0]==="i"||c[0]==="e"?"إِ":c[0]==="u"||c[0]==="o"?"أُ":"أَ";
+  else if(i&&c===t[i-1]&&!vowel)out+="ّ";
+  else out+=ARC[c]??c});
+ return head+out}
+const ARM=new Set("al wa inna innama min fi fee la ya ala ma man illa ilaha qul huwa lillah lillahi rabbil iyyaka amalu bin ibn rahman rahim raheem".split(" "));
+// true when a Latin-letter sentence is Arabic
+const isArabic=words=>{const n=words.filter(w=>ARM.has(w)||/^(al|ar|ash)-/.test(w)).length;return n>=2&&n/words.length>=.3};
 function segments(text,bookLang){
  const out=[];
  for(const run of text.normalize("NFKC").replace(/\u0640/g,"").match(/[\u0600-\u06FF\u0750-\u077F][^A-Za-z\u0900-\u0DFF]*|[\u0900-\u0DFF][^A-Za-z\u0600-\u06FF]*|[^\u0600-\u06FF\u0750-\u077F\u0900-\u0DFF]+/g)||[]){
@@ -227,7 +252,8 @@ function segments(text,bookLang){
    if(/[\u0600-\u06FF]/.test(s))lang=/[ٹڈڑںھہۂےۓگچپژ۔]/.test(s)||(bookLang==="Urdu"&&!/[\u064B-\u0652]/.test(s))?"ur":"ar";
    else if(/[\u0900-\u0DFF]/.test(s))lang=/[\u0900-\u097F]/.test(s)?"hi":/[\u0C80-\u0CFF]/.test(s)?"kn":/[\u0D00-\u0D7F]/.test(s)?"ml":"ta";
    else{const words=s.toLowerCase().match(/[a-z]+/g)||[],n=words.filter(x=>MARK.has(x)).length;
-    if(n>=2&&n/words.length>=.2){lang="roman"}}
+    if(n>=2&&n/words.length>=.2){lang="roman"}
+    else if(isArabic(s.toLowerCase().match(/[a-z'’-]+/g)||[])){lang="ar";say=s.replace(/[A-Za-z'’-]+/g,arabic)}}
    // short pieces keep long pages from cutting off
    for(const part of say.match(/.{1,160}(\s|$)|.{1,160}/g))out.push({lang,text:part})}}
  return out}
@@ -254,6 +280,36 @@ function speech(text,lang){
   if(hit){flush();out.push({lang:"ar",text:hit[1]});i+=hit[0].length}else rest.push(words[i++])}
  flush();return out}
 let hl=null;
+// Checked-by-hand text for Sahwa al-Sunnah: [starts of its Roman Arabic lines, Arabic]
+const SAHWA=[
+["innamal","إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ"],["talabul","طَلَبُ الْعِلْمِ فَرِيضَةٌ عَلَى كُلِّ مُسْلِمٍ"],["rasulamri","رَأْسُ الْأَمْرِ الْإِسْلَامُ، وَعَمُودُهُ الصَّلَاةُ"],
+["ridaalrrbb","رِضَا الرَّبِّ فِي رِضَا الْوَالِدِ، وَسَخَطُ الرَّبِّ فِي سَخَطِ الْوَالِدِ"],["alhayaumin","الْحَيَاءُ مِنَ الْإِيمَانِ"],["innaaddina","إِنَّ الدِّينَ يُسْرٌ"],
+["alrrajul","الرَّجُلُ عَلَى دِينِ خَلِيلِهِ"],["sibabul","سِبَابُ الْمُسْلِمِ فُسُوقٌ"],["latahasadu","لَا تَحَاسَدُوا"],["alhayaushu","الْحَيَاءُ شُعْبَةٌ مِنَ الْإِيمَانِ"],
+["aleahd|faqadkafar","الْعَهْدُ الَّذِي بَيْنَنَا وَبَيْنَهُمُ الصَّلَاةُ، فَمَنْ تَرَكَهَا فَقَدْ كَفَرَ"],["walatajassasu","وَلَا تَجَسَّسُوا"],["laysaalmuminubialla","لَيْسَ الْمُؤْمِنُ بِاللَّعَّانِ"],
+["mankanayu|liyasmut","مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الْآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ"],["wallahufi","وَاللَّهُ فِي عَوْنِ الْعَبْدِ مَا كَانَ الْعَبْدُ فِي عَوْنِ أَخِيهِ"],
+["attuhuru","الطُّهُورُ شَطْرُ الْإِيمَانِ"],["iizalat","إِزَالَةُ الْأَذَى عَنِ الطَّرِيقِ صَدَقَةٌ"],["manlayarham","مَنْ لَا يَرْحَمْ لَا يُرْحَمْ"],
+["mantashabbaha","مَنْ تَشَبَّهَ بِقَوْمٍ فَهُوَ مِنْهُمْ"],["kullumaruf","كُلُّ مَعْرُوفٍ صَدَقَةٌ"],["washabbun","وَشَابٌّ نَشَأَ فِي عِبَادَةِ اللَّهِ"],["ahabbalaemal","أَحَبُّ الْأَعْمَالِ إِلَى اللَّهِ أَدْوَمُهَا وَإِنْ قَلَّ"],["tabassumuka","تَبَسُّمُكَ فِي وَجْهِ أَخِيكَ لَكَ صَدَقَةٌ"],["alkhamru","لَا تَشْرَبِ الْخَمْرَ، فَإِنَّهَا مِفْتَاحُ كُلِّ شَرٍّ"],["innaashshayt","إِنَّ الشَّيْطَانَ يَجْرِي مِنَ الْإِنْسَانِ مَجْرَى الدَّمِ"],["laysaalmuminubittaaniw","لَيْسَ الْمُؤْمِنُ بِالطَّعَّانِ وَلَا اللَّعَّانِ وَلَا الْفَاحِشِ"],["sayakunu|maazif","لَيَكُونَنَّ مِنْ أُمَّتِي أَقْوَامٌ يَسْتَحِلُّونَ الْحِرَ وَالْحَرِيرَ وَالْخَمْرَ وَالْمَعَازِفَ"],["khayrukummantaallama","خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ"],["alaynanitazniyan","الْعَيْنَانِ تَزْنِيَانِ، وَزِنَاهُمَا النَّظَرُ"],["damayuribuka","دَعْ مَا يَرِيبُكَ إِلَى مَا لَا يَرِيبُكَ"],["innaalkadhiba|yahdiilaalnar","إِنَّ الْكَذِبَ يَهْدِي إِلَى الْفُجُورِ، وَإِنَّ الْفُجُورَ يَهْدِي إِلَى النَّارِ"],["laysaashshadidu|nafsahu","لَيْسَ الشَّدِيدُ بِالصُّرَعَةِ، إِنَّمَا الشَّدِيدُ الَّذِي يَمْلِكُ نَفْسَهُ عِنْدَ الْغَضَبِ"],["imatatuladha","إِمَاطَةُ الْأَذَى عَنِ الطَّرِيقِ صَدَقَةٌ"],["layuminuahadukum","لَا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لِأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ"],["laysaalmuminubittaanw","لَيْسَ الْمُؤْمِنُ بِالطَّعَّانِ وَلَا اللَّعَّانِ"],["makhalarajulun","مَا خَلَا رَجُلٌ بِامْرَأَةٍ إِلَّا كَانَ الشَّيْطَانُ ثَالِثَهُمَا"],["iyyakumwaz","إِيَّاكُمْ وَالظَّنَّ، فَإِنَّ الظَّنَّ أَكْذَبُ الْحَدِيثِ"],["layadkhulu|kibr","لَا يَدْخُلُ الْجَنَّةَ مَنْ كَانَ فِي قَلْبِهِ مِثْقَالُ ذَرَّةٍ مِنْ كِبْرٍ"],["afshu","أَفْشُوا السَّلَامَ بَيْنَكُمْ"],["khayrukumkhayrukum","خَيْرُكُمْ خَيْرُكُمْ لِأَهْلِهِ"],["innaminkhiar","إِنَّ مِنْ خِيَارِكُمْ أَحْسَنَكُمْ أَخْلَاقًا"],["walquranhujjat","وَالْقُرْآنُ حُجَّةٌ لَكَ أَوْ عَلَيْكَ"],["aezamaljihad","أَعْظَمُ الْجِهَادِ كَلِمَةُ عَدْلٍ عِنْدَ سُلْطَانٍ جَائِرٍ"],["laanaallahu","لَعَنَ اللَّهُ الْمُتَشَبِّهِينَ مِنَ الرِّجَالِ بِالنِّسَاءِ"],["almuslimlmuslim|walmuhajirmanhajar","الْمُسْلِمُ مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ، وَالْمُهَاجِرُ مَنْ هَجَرَ مَا نَهَى اللَّهُ عَنْهُ"],["almuslimuakhu","الْمُسْلِمُ أَخُو الْمُسْلِمِ"],["fazinaa","فَزِنَا الْعَيْنِ النَّظَرُ"],["manaqasat","مَا نَقَصَتْ صَدَقَةٌ مِنْ مَالٍ"],["mazalajibril","مَا زَالَ جِبْرِيلُ يُوصِينِي بِالْجَارِ"],["ayatalmunafiq|akhlafa","آيَةُ الْمُنَافِقِ ثَلَاثٌ: إِذَا حَدَّثَ كَذَبَ، وَإِذَا وَعَدَ أَخْلَفَ، وَإِذَا اؤْتُمِنَ خَانَ"],["afdalualamal","أَفْضَلُ الْأَعْمَالِ الصَّلَاةُ عَلَى وَقْتِهَا"],["wallahiinni|sabinamarrah","وَاللَّهِ إِنِّي لَأَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ فِي الْيَوْمِ أَكْثَرَ مِنْ سَبْعِينَ مَرَّةً"],["wahalyakubbualnas","مَنْ يَضْمَنْ لِي مَا بَيْنَ لَحْيَيْهِ وَمَا بَيْنَ رِجْلَيْهِ أَضْمَنْ لَهُ الْجَنَّةَ"],["layaznia","لَا يَزْنِي الزَّانِي حِينَ يَزْنِي وَهُوَ مُؤْمِنٌ"],["laysalghinaa","لَيْسَ الْغِنَى عَنْ كَثْرَةِ الْعَرَضِ، وَلَكِنَّ الْغِنَى غِنَى النَّفْسِ"],["innalllahharram|walmaysir","إِنَّ اللَّهَ حَرَّمَ عَلَيَّ أَوْ حُرِّمَ الْخَمْرُ وَالْمَيْسِرُ وَالْكُوبَةُ"],["laatazulu|umrihifima|aktasabahu","لَا تَزُولُ قَدَمَا عَبْدٍ يَوْمَ الْقِيَامَةِ حَتَّى يُسْأَلَ عَنْ عُمُرِهِ فِيمَا أَفْنَاهُ، وَعَنْ عِلْمِهِ فِيمَا فَعَلَ، وَعَنْ مَالِهِ مِنْ أَيْنَ اكْتَسَبَهُ وَفِيمَا أَنْفَقَهُ، وَعَنْ جِسْمِهِ فِيمَا أَبْلَاهُ"],["innalllahlayanzur|qulubikum","إِنَّ اللَّهَ لَا يَنْظُرُ إِلَى صُوَرِكُمْ وَأَمْوَالِكُمْ، وَلَكِنْ يَنْظُرُ إِلَى قُلُوبِكُمْ وَأَعْمَالِكُمْ"],["maleunmaneamil","مَلْعُونٌ مَنْ عَمِلَ عَمَلَ قَوْمِ لُوطٍ"],["wahalyakubbuannasa","وَهَلْ يَكُبُّ النَّاسَ فِي النَّارِ عَلَى وُجُوهِهِمْ أَوْ عَلَى مَنَاخِرِهِمْ إِلَّا حَصَائِدُ أَلْسِنَتِهِمْ"],["narukum","نَارُكُمْ جُزْءٌ مِنْ سَبْعِينَ جُزْءًا مِنْ نَارِ جَهَنَّمَ"],["innaahwana","إِنَّ أَهْوَنَ أَهْلِ النَّارِ عَذَابًا يَوْمَ الْقِيَامَةِ"],["yaibnadam|istaghfartani","يَا ابْنَ آدَمَ، لَوْ بَلَغَتْ ذُنُوبُكَ عَنَانَ السَّمَاءِ، ثُمَّ اسْتَغْفَرْتَنِي، غَفَرْتُ لَكَ"],["attaibu","التَّائِبُ مِنَ الذَّنْبِ كَمَنْ لَا ذَنْبَ لَهُ"],["mansalla","مَنْ صَلَّى الْبَرْدَيْنِ دَخَلَ الْجَنَّةَ"],["fihamala|qalbibashar","فِيهَا مَا لَا عَيْنٌ رَأَتْ، وَلَا أُذُنٌ سَمِعَتْ، وَلَا خَطَرَ عَلَى قَلْبِ بَشَرٍ"],["innafialjannati","إِنَّ فِي الْجَنَّةِ خَيْمَةً مِنْ لُؤْلُؤَةٍ"],["mawdiusawti","مَوْضِعُ سَوْطِ أَحَدِكُمْ فِي الْجَنَّةِ خَيْرٌ مِنَ الدُّنْيَا"]];
+const SAHWA_UR=[["aamaalniyyat","اعمال نیت کے ذریعے جانے جاتے ہیں۔"],["ilmhasilkarna","علم حاصل کرنا ہر مسلم پر فرض ہے۔"],["islamkasardar","اسلام کا سردار ہے، اور اس کا ستون نماز ہے۔"],["rabkiraza","رب کی رضا باپ کی رضا میں ہے، لیکن رب کی ناراضگی باپ کی ناراضگی میں ہے۔"],["hayaimaankahissa","حیا ایمان کا حصہ ہے۔"],["deenaasaan","دین آسان ہے۔"],["aadmiapne","آدمی اپنے دوست کے دین پر ہوتا ہے۔"],["musalmankogaali","مسلمان کو گالی دینا فسق ہے۔"],["aapasmeinhasad","آپس میں حسد مت کرو۔"],["hayaimaankaek","حیا ایمان کا ایک حصہ ہے۔"],["hamareoran","ہمارے اور ان کے درمیان عہد نماز ہے، جس نے اسے ترک کیا یقیناً اس نے کفر کیا۔"],["dusronkijasoosi","دوسروں کی جاسوسی مت کرو۔"],["sachamomin","سچا مومن کسی کو بددعا نہیں دیتا۔"],["joallahaur","جو اللہ اور آخری دن پر ایمان رکھتا ہے، اچھا بولے یا چپ رہے۔"],["jabtakbanda","جب تک بندہ اپنے بھائی کی مدد کرتا ہے، اللہ اس کی مدد کرتا ہے۔"],["safaiimaan","صفائی ایمان کا آدھا حصہ ہے۔"],["raastesetakeef","راستے سے تکلیف کو دور کرنا صدقہ ہے۔"],["jodosron","جو دوسروں پر رحم نہیں کرتا، اس پر بھی رحم نہیں کیا جائے گا۔"],["jokisiqaum","جو کسی قوم کی نقل کرتا ہے وہ انہی میں سے ہے۔"],["harachhakaam","ہر اچھا کام صدقہ ہے۔"],["jojawan","جو جوان اللہ کی عبادت میں بڑا ہوتا ہے، وہ قیامت کے دن اللہ کے سائے میں ہوگا۔"],["allahtaaala","اللہ تعالیٰ کے نزدیک سب سے زیادہ محبوب عمل وہ ہیں جو مسلسل کیے جائیں، چاہے وہ کم ہی کیوں نہ ہوں۔"],["apnebhaikomuskura","اپنے بھائی کو مسکرا کر دیکھنا بھی صدقہ ہے۔"],["sharabnapeo","شراب نہ پیو، کیونکہ یہ تمام برائیوں کی کنجی ہے۔"],["shaytaninsan","شیطان انسان کے جسم میں خون کی طرح دوڑتا ہے۔"],["mominwohnahi","مومن وہ نہیں جو گالیاں دے، لعنت بھیجے، یا بری زبان استعمال کرے۔"],["meriamat","میری امت میں ایسے لوگ ہوں گے جو زنا، ریشم، شراب اور آلاتِ موسیقی کو جائز سمجھیں گے۔"],["tummeinbehtareenlog","تم میں بہترین لوگ وہ ہیں جو قرآن سیکھتے اور دوسروں کو سکھاتے ہیں۔"],["aankhenbhi","آنکھیں بھی زنا کرتی ہیں، اور ان کا زنا دیکھنا ہے۔"],["jocheezshak","جو چیز شک میں ڈالے، اسے چھوڑ دو اور جو واضح ہو اسے اپناؤ۔"],["jhootbadkirdari","جھوٹ بدکرداری کی طرف لے جاتا ہے، اور بدکرداری دوزخ کی طرف۔"],["taqatwar","طاقتور وہ نہیں جو دوسرے کو پچھاڑے، بلکہ وہ ہے جو غصے میں خود کو روکے۔"],["raastesetakleef","راستے سے تکلیف دہ چیز ہٹانا بھی صدقہ ہے۔"],["tummeinsekoisachha","تم میں سے کوئی سچا مومن نہیں ہو سکتا جب تک اپنے بھائی کے لیے وہی پسند نہ کرے جو اپنے لیے کرتا ہے۔"],["momineen","مومنین گالی دینے والے نہیں ہوتے۔"],["koimard","کوئی مرد اور عورت اکیلے نہیں ہوتے مگر شیطان ان کے درمیان ہوتا ہے۔"],["gumansebacho","گمان سے بچو، کیونکہ گمان سب سے جھوٹی بات ہے۔"],["jiskedil","جس کے دل میں ذرہ بھر بھی تکبر ہوگا، وہ جنت میں نہیں جائے گا۔"],["aapasmeinsalam","آپس میں سلام کا رواج ڈالو۔"],["tummeinbehtareenwohai","تم میں بہترین وہ ہے جو اپنے گھر والوں سے اچھا برتاؤ کرے۔"],["tummeinsebehtareen","تم میں سے بہترین وہ ہیں جن کے اخلاق بہترین ہیں۔"],["qaranaap","قرآن آپ کے حق میں یا آپ کے خلاف حجت ہے۔"],["sabsebada","سب سے بڑا جہاد ظالم حکمران کے سامنے کلمۂ عدل ہے۔"],["allahunmardon","اللہ ان مردوں پر لعنت کرتا ہے جو عورتوں کی نقل کرتے ہیں۔"],["maslmanwah","مسلمان وہ ہے جس کی زبان اور ہاتھ سے مسلمان محفوظ رہیں، اور مہاجر وہ ہے جو اللہ کی حرام کردہ چیزوں کو چھوڑ دے۔"],["harmusalman","ہر مسلمان دوسرے مسلمان کا بھائی ہے۔"],["aankhnedekh","آنکھ نے دیکھ کر زنا کیا۔"],["sadaqahkarne","صدقہ کرنے سے مال کم نہیں ہوتا۔"],["jibreelashumesha","جبرئیل علیہ السلام ہمیشہ ہم سے ہمارے پڑوسیوں کا خیال رکھنے کو کہتے رہے۔"],["manafaq","منافق کی تین نشانیاں ہیں: جب بات کرتا ہے تو جھوٹ بولتا ہے، جب وعدہ کرتا ہے تو خلاف ورزی کرتا ہے، اور جب اس کے پاس کوئی چیز رکھی جاتی ہے تو اس میں خیانت کرتا ہے۔"],["behtareenamal","بہترین عمل وقت پر نماز پڑھنا ہے۔"],["mainrozana","میں روزانہ ستر سے زیادہ مرتبہ اللہ سے معافی مانگتا ہوں۔"],["aksarlog","اکثر لوگ اپنی زبان کی وجہ سے جہنم میں ڈالے جائیں گے۔"],["jozinakarta","جو زنا کرتا ہے، زنا کے وقت وہ مومن نہیں رہتا۔"],["kammagar","کم مگر کافی بہتر ہے اس سے جو زیادہ ہو اور گمراہ کرے۔"],["beshak","بے شک اللہ تعالیٰ نے مجھ پر شراب، جوا اور پیالہ حرام کیا ہے۔"],["allahkebande","اللہ کے بندے کے پاؤں اس وقت تک نہیں ہل سکتے جب تک اس سے پانچ چیزوں کے بارے میں نہ پوچھا جائے: اس کی زندگی، اس کا علم، اس کا مال کہاں سے کمایا اور کہاں خرچ کیا، اور اس کا جسم۔"],["khudatamahari","خدا تمہاری ظاہری شکل و صورت اور مال و دولت کو نہیں دیکھتا، بلکہ وہ تمہارے دلوں اور تمہارے عمل کو دیکھتا ہے۔"],["allahkilant","اللہ کی لعنت ہے اس پر جو قوم لوط کے عمل کرے۔"],["zinakarnewala","زنا کرنے والا، زنا کے وقت مومن نہیں رہتا۔"],["kiyawahchies","کیا وہ چیز ہے جو لوگوں کو ان کے منہ یا ناک کے بل آگ میں ڈالتی ہے سوائے ان کی زبان کی فصل کے؟"],["duniyakiaag","دنیا کی آگ، جہنم کی آگ کے ستر حصوں میں سے صرف ایک حصہ ہے۔"],["qiyamatkedin","قیامت کے دن سب سے ہلکی سزا والے کے پاؤں تلے آگ کا انگارہ ہوگا، جس سے اس کا دماغ ابل جائے گا۔"],["aeyibneadam","اے ابن آدم! اگر تیرے گناہ آسمان تک پہنچ جائیں، پھر تو مجھ سے معافی مانگے، تو میں تجھے معاف کر دوں گا۔"],["jotauba","جو توبہ کر لیتا ہے، اس کا گناہ معاف ہو جاتا ہے جیسے اس نے کبھی گناہ کیا ہی نہیں۔"],["jofajr","جو فجر اور عصر کی نماز پڑھتا ہے، وہ جنت میں داخل ہوگا۔"],["jannatmeinwohsab","جنت میں وہ سب کچھ ہے جو کسی آنکھ نے دیکھا، کسی کان نے سنا، اور کسی دل نے سوچا بھی نہیں۔"],["jannatmeinek","جنت میں ایک موتی کا خیمہ ہوگا۔"],["jannatmeinchhoti","جنت میں چھوٹی سی جگہ بھی پوری دنیا سے بہتر ہے۔"]];
+const plain=t=>t.normalize("NFD").toLowerCase().replace(/[^a-z]/g,"");
+// Splits a page into ordinary chunks and ready-made Arabic, skipping the PDF's broken Arabic
+function pageChunks(items,n){
+ if(!/sahwa/i.test(book.title)||n<4||n>28)return chunks(items);
+ const lines=[];let y;
+ for(const it of items){if(/[\u0600-\u06FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(it.str)||!it.str.trim())continue;
+  if(!lines.length||Math.abs(it.transform[5]-y)>4)lines.push([]);y=it.transform[5];lines.at(-1).push({...it,str:it.str+" ",hasEOL:false})}
+ const out=[];let rest=[],skip=false,silent=false;const flush=()=>{out.push(...chunks(rest));rest=[]};
+ for(const line of lines){
+  const raw=line.map(i=>i.str).join(""),p=plain(raw);
+  // a Roman Urdu sentence runs on until its hadith reference
+  if(silent){silent=!raw.includes("4462");continue}
+  if(p.startsWith("manwajadtumuhu")){silent=true;continue}
+  if(skip){if(!/\(|Bukhari|Muslim \d|Majah|Tirmidhi|Dawood|Nasa/.test(raw))continue;skip=false}
+  const u=SAHWA_UR.find(([a])=>p.startsWith(a));
+  if(u){flush();out.push({say:[{lang:"ur",text:u[1]}],items:line});skip=true;continue}
+  const h=SAHWA.find(([a])=>a.split("|").some((s,i)=>i?p.includes(s):p.startsWith(s)));
+  if(!h){rest.push(...line);continue}
+  if(p.startsWith(h[0].split("|")[0])){flush();out.push({say:[{lang:"ar",text:h[1]}],items:line})}}
+ flush();return out}
 function chunks(items){
  const out=[];let c={text:"",items:[]},prev="";
  for(const it of items){
@@ -262,18 +318,42 @@ function chunks(items){
   prev=kind;c.text+=s+(it.hasEOL?" ":"");if(s.trim())c.items.push(it);
   if(/[.!?۔؟]\s*$/.test(s)||c.text.length>200){out.push(c);c={text:"",items:[]}}}
  out.push(c);return out.filter(x=>x.text.trim())}
+const player=new Audio();let run=0,reading=false,release=()=>{};
+function stopRead(){window.speechSynthesis?.cancel();run++;reading=false;player.pause();release();idle()}
+async function clip(p){
+ const text=p.lang==="roman"?p.text.replace(/[A-Za-z]+/g,urdu):p.text;
+ const id=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(p.lang+text));
+ const key=location.origin+"/audio/"+[...new Uint8Array(id)].map(x=>x.toString(16).padStart(2,"0")).join("");
+ const store=window.caches&&await caches.open("wol-audio"),hit=store&&await store.match(key);
+ if(hit)return hit.blob();
+ const {data,error}=await db.functions.invoke("tts",{body:{text,lang:p.lang}});
+ if(error)throw error;
+ const blob=new Blob([data],{type:"audio/mpeg"});
+ store?.put(key,new Response(blob)).catch(()=>{});return blob}
+// true when the online voice handled the page, false to use the device voice
+async function cloudRead(queue){
+ const my=++run;reading=true;$("say").textContent="Stop";
+ for(let i=0;i<queue.length;i++){
+  let blob;try{blob=await clip(queue[i])}catch(e){if(my!==run)return true;if(!i){reading=false;return false}say("Voice stopped. Check your connection or the monthly limit.");break}
+  if(my!==run)return true;
+  const url=URL.createObjectURL(blob);player.src=url;player.playbackRate=+$("rate").value;hl=queue[i].mark;show();
+  await new Promise(done=>{release=done;player.onended=player.onerror=done;player.play().catch(done)});
+  URL.revokeObjectURL(url);if(my!==run)return true}
+ reading=false;idle();return true}
 const idle=()=>{$("say").textContent="Listen";if(hl){hl=null;show()}};
 $("say").onclick=async()=>{
- if(!window.speechSynthesis)return say("Read-aloud is not available on this device.");
- if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();return idle()}
+ if(reading||window.speechSynthesis?.speaking||window.speechSynthesis?.pending)return stopRead();
+ player.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";player.play().catch(()=>{});
  const queue=[];
  for(const n of pagesOf(view_).filter(Boolean)){
   const pg=await pdf.getPage(n),base=pg.getViewport({scale:1});
-  for(const c of chunks((await pg.getTextContent()).items)){
+  for(const c of pageChunks((await pg.getTextContent()).items,n)){
    const rects=c.items.map(it=>{const [,,a,b,x,y]=it.transform,h=it.height||Math.hypot(a,b),r=base.convertToViewportRectangle([x,y-h*.25,x+it.width,y+h]);
     return [Math.min(r[0],r[2])/base.width,Math.min(r[1],r[3])/base.height,Math.abs(r[2]-r[0])/base.width,Math.abs(r[3]-r[1])/base.height]});
-   for(const p of speech(c.text,book.language))queue.push({...p,mark:{page:n,rects}})}}
+   for(const p of c.say||speech(c.text,book.language))queue.push({...p,mark:{page:n,rects}})}}
  if(!queue.length)return say("This page has no readable text. It may be a scanned image.");
+ say();if(await cloudRead(queue))return;
+ if(!window.speechSynthesis)return say("Read-aloud is not available on this device.");
  const missing=new Set(),names={en:"English",ar:"Arabic",ur:"Urdu",roman:"Urdu or Hindi",hi:"Hindi",kn:"Kannada",ml:"Malayalam",ta:"Tamil"};let last;
  for(const p of queue){
   let v=voiceFor(p.lang),text=p.text;
@@ -285,7 +365,7 @@ $("say").onclick=async()=>{
  say(missing.size?"No voice on this device for: "+[...missing].join(", ")+". Install it, or try Microsoft Edge on a computer.":"");
  if(last){last.onend=idle;$("say").textContent="Stop"}};
 
-$("prev").onclick=()=>go(-1);$("next").onclick=()=>go(1);$("back").onclick=()=>{view("lib");streak()};
+$("back").onclick=()=>{view("lib");streak()};
 onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d&&!$("reader").hidden)go(book.dir==="rtl"?-d:d)};
 $("find").oninput=$("lang").onchange=draw;
 $("theme").onchange=e=>document.body.dataset.t=e.target.value;
