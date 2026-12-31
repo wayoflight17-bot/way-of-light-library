@@ -81,7 +81,7 @@ async function bytes(b){
 async function open_(b){
  say("Opening…");book=b;
  pdf=await pdfjsLib.getDocument({data:await bytes(b),isEvalSupported:false}).promise;
- const p=check(await db.from("progress").select("page").eq("book_id",b.id).maybeSingle());
+ const p=check(await db.from("progress").select("page").eq("book_id",b.id).eq("user_id",user.id).maybeSingle());
  page=Math.min(p?p.page:1,pdf.numPages);view("reader");say();await build()}
 const at=p=>book.dir==="rtl"?pdf.numPages-p+pad:p-1;
 const pageOf=i=>Math.max(1,Math.min(pdf.numPages,book.dir==="rtl"?pdf.numPages+pad-i:i+1));
