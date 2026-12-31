@@ -27,6 +27,20 @@ body.full{overflow:hidden}body.full header,body.full #msg,body.full #reader .row
 body.full #host{position:fixed;inset:0;margin:0;z-index:9;background:#000;display:flex;align-items:center;justify-content:center}
 body.full #exit{display:block;position:fixed;z-index:10;top:calc(10px + env(safe-area-inset-top,0px));right:10px;background:#000a;color:#fff;transition:opacity .4s}
 body.full #exit.gone{opacity:0;pointer-events:none}
+#reader{padding-bottom:70px}#host{display:flex;overflow:auto;max-height:calc(100vh - 150px)}#host canvas{margin:auto;flex:none}
+#host.zoomed canvas{max-width:none;touch-action:pan-x pan-y}
+#tools{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:10;display:flex;gap:6px;align-items:center;background:#000c;color:#fff;padding:6px 10px;border-radius:30px;white-space:nowrap;transition:opacity .4s}
+#tools button{min-width:44px;background:none;color:#fff;border:0;font-size:1.4rem;padding:4px 10px}#zv{min-width:52px;text-align:center}
+body.full #host{max-height:none;display:flex;align-items:stretch;justify-content:flex-start}
+body.full #tools.gone{opacity:0;pointer-events:none}
+body{background:radial-gradient(1200px 400px at 50% -100px,#c5a05933,transparent),var(--bg);min-height:100vh}
+header{box-shadow:0 4px 18px #0003}
+.hero{background:linear-gradient(135deg,#0D4A3E,#126352 60%,#0D4A3E);box-shadow:0 14px 30px #0d4a3e40;padding:34px 26px;border-radius:22px}
+#cont{display:flex;gap:14px;align-items:center;width:100%;text-align:left;margin:16px 0;padding:12px;border-radius:16px}#cont img{width:56px;border-radius:4px 8px 8px 4px}
+.book img,.book i{transition:transform .25s,box-shadow .25s}.book:hover img,.book:active img{transform:translateY(-6px) rotate(-1deg);box-shadow:0 16px 26px #0005}
+button{border-radius:999px;transition:transform .1s,border-color .2s}button:active{transform:scale(.96)}.book{border-radius:0}
+#seek{width:100%;accent-color:var(--go)}body.full #seek{display:none}
+body.full #host:not(.zoomed) canvas{touch-action:none}
 </style></head><body><main>
 <header><img src="data:image/webp;base64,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" alt=""><h1>Way of Light</h1><select id="theme" aria-label="Theme"><option value="">Light</option><option value="sepia">Sepia</option><option value="dark">Dark</option></select><button id="out" hidden>Log out</button></header>
 <p id="msg" role="status"></p>
@@ -34,12 +48,12 @@ body.full #exit.gone{opacity:0;pointer-events:none}
 <section id="lib" hidden>
 <div class="hero"><h2>Read a little, every day</h2><p id="streak">Choose a book to begin.</p></div>
 <div class="row"><input id="find" placeholder="Search title or author"><select id="lang"><option value="">All languages</option></select></div>
-<div id="shelf"></div>
+<button id="cont" hidden></button><div id="shelf"></div>
 <p><a id="admin" href="admin.html" hidden>Open admin page</a></p>
 </section>
 <section id="reader" hidden>
-<div class="row"><button id="back">Library</button><button id="prev">Previous</button><span id="num"></span><button id="next">Next</button><button id="say">Listen</button><button id="fs">Full screen</button></div>
-<div id="host"></div><button id="exit" aria-label="Exit full screen">✕</button>
+<div class="row"><button id="back">Library</button><button id="prev">Previous</button><span id="num"></span><button id="next">Next</button><button id="say">Listen</button><select id="rate" aria-label="Reading speed"><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select><button id="fs">Full screen</button></div>
+<div class="row"><button id="mark">☆ Bookmark</button><select id="marks" aria-label="Bookmarks"></select></div><div id="host"></div><input id="seek" type="range" min="1" value="1" aria-label="Go to page"><div id="tools"><button id="lt" aria-label="Turn left">‹</button><button id="zout" aria-label="Zoom out">−</button><span id="zv">100%</span><button id="zin" aria-label="Zoom in">+</button><button id="rt" aria-label="Turn right">›</button></div><button id="exit" aria-label="Exit full screen">✕</button>
 </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -59,6 +73,8 @@ async function load(){
  view("lib");books=check(await db.from("books").select().order("created_at",{ascending:false}));
  $("admin").hidden=!check(await db.rpc("is_admin"));draw();streak()}
 function draw(){
+ const last=store("wol-last"),lb=last&&books.find(b=>b.id===last.id),c=$("cont");c.hidden=!lb;c.textContent="";
+ if(lb){if(lb.cover)c.append(Object.assign(new Image(),{src:lb.cover,alt:""}));c.append("Continue reading "+lb.title+", page "+last.page);c.onclick=()=>open_(lb)}
  const q=$("find").value.toLowerCase(),l=$("lang").value;$("shelf").textContent="";
  for(const b of books){
   if((!l||b.language===l)&&(b.title+" "+(b.author||"")).toLowerCase().includes(q))shelve(b);}
@@ -93,11 +109,12 @@ const viewOf=p=>spread?Math.floor(p/2):p-1;
 const pagesOf=k=>(spread?[2*k,2*k+1]:[0,k+1]).map(p=>p>=1&&p<=pdf.numPages?p:0);
 function img(p){
  if(!p)return Promise.resolve(null);
- if(!imgs.has(p)){const doc=pdf;imgs.set(p,(async()=>{const pg=await doc.getPage(p),v=pg.getViewport({scale:1000/pg.getViewport({scale:1}).width}),c=document.createElement("canvas");
+ if(!imgs.has(p)){const doc=pdf;imgs.set(p,(async()=>{const pg=await doc.getPage(p),v=pg.getViewport({scale:1400/pg.getViewport({scale:1}).width}),c=document.createElement("canvas");
   c.width=v.width;c.height=v.height;await pg.render({canvasContext:c.getContext("2d"),viewport:v}).promise;return c})())}
  return imgs.get(p)}
 const load_=k=>k<0||k>=count()?Promise.resolve([null,null]):Promise.all(pagesOf(k).map(img));
 async function build(){
+ zoom=1;$("zv").textContent="100%";$("host").classList.remove("zoomed");
  const host=$("host");host.textContent="";imgs=new Map();turn=null;
  const v=(await pdf.getPage(1)).getViewport({scale:1});ratio=v.height/v.width;
  cv=document.createElement("canvas");host.append(cv);cx=cv.getContext("2d");
@@ -105,11 +122,11 @@ async function build(){
  await layout()}
 async function layout(){
  const full=document.body.classList.contains("full"),box=full?innerWidth:$("host").clientWidth,tall=full?innerHeight:Math.max(320,innerHeight-190);spread=box>=700&&(!full||innerWidth>innerHeight);
- W=Math.floor(Math.min(box/(spread?2:1),tall/ratio));H=Math.floor(W*ratio);
- const C=spread?2*W:W,d=Math.min(devicePixelRatio||1,2);
+ W=Math.floor(Math.min(box/(spread?2:1),tall/ratio)*zoom);H=Math.floor(W*ratio);
+ const C=spread?2*W:W,d=Math.min(devicePixelRatio||1,2,4096/C,4096/H);
  cv.width=C*d;cv.height=H*d;cv.style.width=C+"px";cv.style.height=H+"px";cx.setTransform(d,0,0,d,0,0);
  view_=viewOf(page);await show()}
-async function show(){const k=view_,[l,r]=await load_(k);if(k!==view_||turn)return;paint(l,r);load_(k+1);load_(k-1)}
+async function show(){for(const p of imgs.keys())if(Math.abs(p-page)>5)imgs.delete(p);const k=view_,[l,r]=await load_(k);if(k!==view_||turn)return;paint(l,r);load_(k+1);load_(k-1)}
 // logical x: 0 is the spine; right-to-left books are mirrored
 function sx(x,w){const s=spread?x+W:x;return book.dir==="rtl"?(spread?2*W:W)-s-w:s}
 function sheet(im,x){if(!im)return;cx.fillStyle="#fff";cx.fillRect(sx(x,W),0,W,H);cx.drawImage(im,sx(x,W),0,W,H)}
@@ -136,41 +153,106 @@ function finish(done){
   if(k<1)return requestAnimationFrame(step);
   turn=null;if(done){view_=T.to;page=Math.max(1,pagesOf(view_).find(Boolean));speechSynthesis?.cancel();mark()}show()};
  requestAnimationFrame(step)}
-let drag=null;
-function down(e){if(turn)return;cv.setPointerCapture(e.pointerId);drag={x:e.clientX,dx:0,dir:0}}
+let tapT,drag=null,pan=null,zoom=1;
+function down(e){if(zoom>1){if(e.pointerType==="mouse"){cv.setPointerCapture(e.pointerId);pan={x:e.clientX+$("host").scrollLeft,y:e.clientY+$("host").scrollTop}}return}if(turn)return;cv.setPointerCapture(e.pointerId);clearTimeout(tapT);drag={x:e.clientX,y:e.clientY,at:Date.now(),dx:0,dir:0}}
 async function move(e){
+ if(pan){$("host").scrollLeft=pan.x-e.clientX;$("host").scrollTop=pan.y-e.clientY;return}
  const d=drag;if(!d)return;d.dx=(e.clientX-d.x)*(book.dir==="rtl"?-1:1);
  if(!d.dir&&Math.abs(d.dx)>6){d.dir=d.dx<0?1:-1;d.ready=prepare(d.dir).then(T=>{if(drag===d)turn=T;return T})}
  if(turn&&!turn.busy){turn.t=Math.max(0,Math.min(1,(d.dir>0?0:1)-d.dx/(W*1.2)));frame()}}
 async function up(e){
+ pan=null;
  const d=drag;if(!d)return;drag=null;
- if(!d.dir){const r=cv.getBoundingClientRect(),right=e.clientX>r.left+r.width/2;return go(right===(book.dir!=="rtl")?1:-1)}
+ const dy=e.clientY-d.y;
+ if(document.body.classList.contains("full")&&dy>120&&dy>Math.abs(d.dx)*1.5){if(turn){turn=null;show()}return $("exit").click()}
+ if(!d.dir&&Date.now()-d.at>550&&Math.abs(dy)<10)return toggleMark();
+ if(!d.dir){const r=cv.getBoundingClientRect(),right=e.clientX>r.left+r.width/2;clearTimeout(tapT);tapT=setTimeout(()=>go(right===(book.dir!=="rtl")?1:-1),280);return}
  const T=await d.ready;if(!T)return;turn=T;frame();finish(e.type!=="pointercancel"&&Math.abs(d.dx)>W*.15)}
 async function go(dir){if(turn||!cv)return;const T=await prepare(dir);if(T&&!turn){turn=T;finish(true)}}
-let hide;const peek=()=>{$("exit").classList.remove("gone");clearTimeout(hide);hide=setTimeout(()=>$("exit").classList.add("gone"),2500)};
-function setFull(on){document.body.classList.toggle("full",on);if(on)peek();if(cv&&!turn)layout()}
+let hide;const fade=on=>{for(const id of ["exit","tools"])$(id).classList.toggle("gone",on)};
+const peek=()=>{fade(false);clearTimeout(hide);hide=setTimeout(()=>fade(true),3000)};
+async function setZoom(z){z=Math.round(Math.max(1,Math.min(3,z))*4)/4;if(!cv||turn||z===zoom)return;zoom=z;drag=null;$("zv").textContent=z*100+"%";$("host").classList.toggle("zoomed",z>1);await layout();const h=$("host");h.scrollLeft=(h.scrollWidth-h.clientWidth)/2}
+$("zin").onclick=()=>setZoom(zoom+.25);$("zout").onclick=()=>setZoom(zoom-.25);
+$("lt").onclick=()=>go(book.dir==="rtl"?1:-1);$("rt").onclick=()=>go(book.dir==="rtl"?-1:1);
+addEventListener("keydown",e=>{if($("reader").hidden)return;if(e.key==="+"||e.key==="=")setZoom(zoom+.25);if(e.key==="-")setZoom(zoom-.25)});
+let pinch=0,ratio2=1;const gap=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+$("host").addEventListener("touchstart",e=>{if(e.touches.length===2){pinch=gap(e.touches);ratio2=1;drag=null;if(turn&&!turn.busy){turn=null;show()}}},{passive:true});
+$("host").addEventListener("touchmove",e=>{if(pinch&&e.touches.length===2){e.preventDefault();ratio2=gap(e.touches)/pinch}},{passive:false});
+$("host").addEventListener("touchend",()=>{if(pinch){pinch=0;setZoom(zoom*ratio2)}});
+function setFull(on){document.body.classList.toggle("full",on);if(on)peek();else fade(false);if(cv&&!turn)layout()}
 $("fs").onclick=()=>{setFull(true);document.documentElement.requestFullscreen?.().catch(()=>{})};
 $("exit").onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();setFull(false)};
 document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)setFull(false)});
 for(const ev of ["pointerdown","mousemove"])addEventListener(ev,()=>{if(document.body.classList.contains("full"))peek()});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("full"))setFull(false)});
+$("host").addEventListener("dblclick",()=>{clearTimeout(tapT);setZoom(zoom>1?1:2)});
+$("host").addEventListener("contextmenu",e=>e.preventDefault());
+$("host").addEventListener("wheel",e=>{if(e.ctrlKey){e.preventDefault();setZoom(zoom+(e.deltaY<0?.25:-.25))}},{passive:false});
+$("mark").onclick=toggleMark;$("marks").onchange=e=>jump(+e.target.value);$("seek").onchange=e=>jump(+e.target.value);
 let rs;onresize=()=>{clearTimeout(rs);rs=setTimeout(()=>{if(!$("reader").hidden&&!turn)layout()},200)};
 function rustle(){
  try{audio??=new AudioContext();audio.resume();const len=audio.sampleRate*.35,buf=audio.createBuffer(1,len,audio.sampleRate),a=buf.getChannelData(0);
   for(let i=0;i<len;i++)a[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/len)**2*.18;
   const src=audio.createBufferSource(),f=audio.createBiquadFilter();f.type="bandpass";f.frequency.value=2500;f.Q.value=.6;src.buffer=buf;src.connect(f).connect(audio.destination);src.start()}catch(e){}}
+const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+const mkey=()=>"wol-marks-"+book.id;
+function marks(){const m=store(mkey())||[],box=$("marks");box.textContent="";box.add(new Option("Bookmarks ("+m.length+")",""));for(const p of m)box.add(new Option("Page "+p,p));$("mark").textContent=m.includes(page)?"★ Bookmarked":"☆ Bookmark"}
+function toggleMark(){const m=store(mkey())||[];store(mkey(),m.includes(page)?m.filter(p=>p!==page):[...m,page].sort((a,b)=>a-b));marks();navigator.vibrate?.(30)}
+async function jump(p){if(turn||!p)return;page=Math.max(1,Math.min(pdf.numPages,p));view_=viewOf(page);speechSynthesis?.cancel();await show();mark()}
 async function mark(){
+ store("wol-last",{id:book.id,page});$("seek").max=pdf.numPages;$("seek").value=page;$("seek").dir=book.dir;marks();
  $("num").textContent=page+" / "+pdf.numPages;
  check(await db.from("progress").upsert({user_id:user.id,book_id:book.id,page}));
  await db.from("reading_days").upsert({user_id:user.id,day:new Date().toLocaleDateString("en-CA")},{ignoreDuplicates:true})}
+const MARK=new Set("hai hain ka ki ke ko aur nahi nahin kya mein se yeh ye woh wo hum aap ap kar karo karna karte tha thi liye jo bhi ek par phir agar lekin apne tum".split(" "));
+const WORDS={hai:"है",hain:"हैं",mein:"में",main:"मैं",nahi:"नहीं",nahin:"नहीं",kya:"क्या",kyun:"क्यूँ",yeh:"ये",ye:"ये",woh:"वो",wo:"वो",aur:"और",se:"से",ke:"के",ki:"की",ka:"का",ko:"को",hum:"हम",aap:"आप",ap:"आप",liye:"लिए",par:"पर",phir:"फिर",bhi:"भी",ek:"एक",allah:"अल्लाह",deen:"दीन",ilm:"इल्म",namaz:"नमाज़",quran:"क़ुरआन",nabi:"नबी",rasool:"रसूल",hadees:"हदीस",musalman:"मुसलमान",zindagi:"ज़िंदगी",bahut:"बहुत",acha:"अच्छा",accha:"अच्छा",chahiye:"चाहिए",unhon:"उन्होंने",tum:"तुम"};
+const CONS={chh:"छ",kh:"ख़",gh:"ग़",ch:"च",sh:"श",th:"थ",dh:"ध",ph:"फ",bh:"भ",jh:"झ",b:"ब",c:"क",d:"द",f:"फ़",g:"ग",h:"ह",j:"ज",k:"क",l:"ल",m:"म",n:"न",p:"प",q:"क़",r:"र",s:"स",t:"त",v:"व",w:"व",x:"क्स",y:"य",z:"ज़"};
+const VOW={aa:["आ","ा"],ee:["ई","ी"],oo:["ऊ","ू"],ai:["ऐ","ै"],au:["औ","ौ"],a:["अ",""],i:["इ","ि"],u:["उ","ु"],e:["ए","े"],o:["ओ","ो"]};
+function deva(word){
+ const w=word.toLowerCase();if(WORDS[w])return WORDS[w];
+ let out="",prev="",pos=0;
+ for(const t of w.match(/chh|kh|gh|ch|sh|th|dh|ph|bh|jh|aa|ee|oo|ai|au|[a-z]/g)||[]){
+  pos+=t.length;
+  if(VOW[t]){const end=out&&pos===w.length;out+=CONS[prev]?(t==="a"&&end?"ा":t==="i"&&end?"ी":VOW[t][1]):VOW[t][0]}
+  else{if(prev===t)out+="्";out+=CONS[t]||t}
+  prev=t}
+ return out}
+function segments(text,bookLang){
+ const out=[];
+ for(const run of text.normalize("NFKC").replace(/\u0640/g,"").match(/[\u0600-\u06FF\u0750-\u077F][^A-Za-z\u0900-\u0DFF]*|[\u0900-\u0DFF][^A-Za-z\u0600-\u06FF]*|[^\u0600-\u06FF\u0750-\u077F\u0900-\u0DFF]+/g)||[]){
+  for(let s of run.match(/[^.!?۔؟]+[.!?۔؟]*/g)||[]){
+   s=s.trim();if(!/\p{L}/u.test(s))continue;
+   let lang="en",say=s;
+   if(/[\u0600-\u06FF]/.test(s))lang=/[ٹڈڑںھہۂےۓگچپژ۔]/.test(s)||(bookLang==="Urdu"&&!/[\u064B-\u0652]/.test(s))?"ur":"ar";
+   else if(/[\u0900-\u0DFF]/.test(s))lang=/[\u0900-\u097F]/.test(s)?"hi":/[\u0C80-\u0CFF]/.test(s)?"kn":/[\u0D00-\u0D7F]/.test(s)?"ml":"ta";
+   else{const words=s.toLowerCase().match(/[a-z]+/g)||[],n=words.filter(x=>MARK.has(x)).length;
+    if(n>=2&&n/words.length>=.2){lang="roman";say=s.replace(/[A-Za-z]+/g,deva)}}
+   // short pieces keep long pages from cutting off
+   for(const part of say.match(/.{1,160}(\s|$)|.{1,160}/g))out.push({lang,text:part})}}
+ return out}
+const TAGS={en:["en-IN","en-GB","en"],ar:["ar-SA","ar"],ur:["ur-PK","ur-IN","ur","ar","fa"],roman:["hi-IN","hi"],hi:["hi-IN"],kn:["kn-IN"],ml:["ml-IN"],ta:["ta-IN"]};
+function voiceFor(lang){
+ const all=speechSynthesis.getVoices();
+ for(const tag of TAGS[lang]){
+  const list=all.filter(v=>v.lang.replace("_","-").toLowerCase().startsWith(tag.toLowerCase()));
+  if(list.length)return list.find(v=>/natural|online|google|enhanced/i.test(v.name))||list[0]}}
+window.speechSynthesis?.getVoices();
+const idle=()=>$("say").textContent="Listen";
 $("say").onclick=async()=>{
  if(!window.speechSynthesis)return say("Read-aloud is not available on this device.");
- if(speechSynthesis.speaking)return speechSynthesis.cancel();
- const text=(await(await pdf.getPage(page)).getTextContent()).items.map(x=>x.str).join(" ").trim();
- if(!text)return say("This page has no readable text. It may be a scanned image.");
- const u=new SpeechSynthesisUtterance(text);
- u.lang={Arabic:"ar-SA",English:"en-IN",Urdu:"ur-PK",Hindi:"hi-IN",Kannada:"kn-IN",Malayalam:"ml-IN",Tamil:"ta-IN"}[book.language];
- speechSynthesis.speak(u)};
+ if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();return idle()}
+ const items=(await(await pdf.getPage(page)).getTextContent()).items;
+ const parts=segments(items.map(x=>x.str+(x.hasEOL?" ":"")).join(""),book.language);
+ if(!parts.length)return say("This page has no readable text. It may be a scanned image.");
+ const missing=new Set();let last;
+ for(const p of parts){
+  const v=voiceFor(p.lang);
+  if(!v&&(p.lang==="ar"||p.lang==="ur"||p.lang==="roman")){missing.add({ar:"Arabic",ur:"Urdu",roman:"Hindi (for Roman Urdu)"}[p.lang]);continue}
+  const u=new SpeechSynthesisUtterance(p.text);if(v)u.voice=v;u.lang=v?v.lang:TAGS[p.lang][0];
+  u.rate=+$("rate").value*(p.lang==="ar"?.85:1);u.onerror=idle;speechSynthesis.speak(u);last=u}
+ say(missing.size?"No voice on this device for: "+[...missing].join(", ")+". Install it, or try Microsoft Edge on a computer.":"");
+ if(last){last.onend=idle;$("say").textContent="Stop"}};
+
 $("prev").onclick=()=>go(-1);$("next").onclick=()=>go(1);$("back").onclick=()=>{view("lib");streak()};
 onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d&&!$("reader").hidden)go(book.dir==="rtl"?-d:d)};
 $("find").oninput=$("lang").onchange=draw;
