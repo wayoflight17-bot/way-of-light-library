@@ -126,13 +126,14 @@ async function layout(){
  const C=spread?2*W:W,d=Math.min(devicePixelRatio||1,2,4096/C,4096/H);
  cv.width=C*d;cv.height=H*d;cv.style.width=C+"px";cv.style.height=H+"px";cx.setTransform(d,0,0,d,0,0);
  view_=viewOf(page);await show()}
-async function show(){for(const p of imgs.keys())if(Math.abs(p-page)>5)imgs.delete(p);const k=view_,[l,r]=await load_(k);if(k!==view_||turn)return;paint(l,r);load_(k+1);load_(k-1)}
+async function show(){for(const p of imgs.keys())if(Math.abs(p-page)>5)imgs.delete(p);const k=view_,[l,r]=await load_(k);if(k!==view_||turn)return;paint(l,r);glow();load_(k+1);load_(k-1)}
 // logical x: 0 is the spine; right-to-left books are mirrored
 function sx(x,w){const s=spread?x+W:x;return book.dir==="rtl"?(spread?2*W:W)-s-w:s}
 function sheet(im,x){if(!im)return;cx.fillStyle="#fff";cx.fillRect(sx(x,W),0,W,H);cx.drawImage(im,sx(x,W),0,W,H)}
 function shade(a,b,from,to){if(Math.abs(b-a)<1)return;const p=sx(a,0),q=sx(b,0),g=cx.createLinearGradient(p,0,q,0);
  g.addColorStop(0,from);g.addColorStop(1,to);cx.fillStyle=g;cx.fillRect(Math.min(p,q),0,Math.abs(q-p),H)}
 function paint(l,r){cx.clearRect(0,0,2*W,H);sheet(l,-W);sheet(r,0);if(l&&r){shade(0,-W*.08,"#0004","#0000");shade(0,W*.08,"#0004","#0000")}}
+function glow(){if(!hl||turn)return;const k=pagesOf(view_).indexOf(hl.page);if(k<0)return;const o=sx(k?0:-W,W);cx.fillStyle="rgba(255,200,40,.32)";for(const [x,y,w,h] of hl.rects)cx.fillRect(o+x*W,y*H,w*W,h*H)}
 function frame(){
  const {a,b,t}=turn,f=W*(1-t),w=W-f;
  paint(a[0],a[1]);
@@ -226,7 +227,7 @@ function segments(text,bookLang){
    if(/[\u0600-\u06FF]/.test(s))lang=/[ٹڈڑںھہۂےۓگچپژ۔]/.test(s)||(bookLang==="Urdu"&&!/[\u064B-\u0652]/.test(s))?"ur":"ar";
    else if(/[\u0900-\u0DFF]/.test(s))lang=/[\u0900-\u097F]/.test(s)?"hi":/[\u0C80-\u0CFF]/.test(s)?"kn":/[\u0D00-\u0D7F]/.test(s)?"ml":"ta";
    else{const words=s.toLowerCase().match(/[a-z]+/g)||[],n=words.filter(x=>MARK.has(x)).length;
-    if(n>=2&&n/words.length>=.2){lang="roman";say=s.replace(/[A-Za-z]+/g,deva)}}
+    if(n>=2&&n/words.length>=.2){lang="roman"}}
    // short pieces keep long pages from cutting off
    for(const part of say.match(/.{1,160}(\s|$)|.{1,160}/g))out.push({lang,text:part})}}
  return out}
@@ -237,19 +238,50 @@ function voiceFor(lang){
   const list=all.filter(v=>v.lang.replace("_","-").toLowerCase().startsWith(tag.toLowerCase()));
   if(list.length)return list.find(v=>/natural|online|google|enhanced/i.test(v.name))||list[0]}}
 window.speechSynthesis?.getVoices();
-const idle=()=>$("say").textContent="Listen";
+const UR=Object.fromEntries("hai:ہے hain:ہیں mein:میں main:میں nahi:نہیں nahin:نہیں kya:کیا kyun:کیوں yeh:یہ ye:یہ woh:وہ wo:وہ aur:اور se:سے ke:کے ki:کی ka:کا ko:کو hum:ہم aap:آپ ap:آپ tum:تم liye:لیے par:پر phir:پھر bhi:بھی ek:ایک jo:جو agar:اگر lekin:لیکن apne:اپنے tha:تھا thi:تھی kar:کر karo:کرو karna:کرنا karte:کرتے ilm:علم hasil:حاصل farz:فرض musalman:مسلمان har:ہر allah:اللہ deen:دین namaz:نماز quran:قرآن nabi:نبی rasool:رسول hadees:حدیث zindagi:زندگی bahut:بہت acha:اچھا accha:اچھا chahiye:چاہیے roza:روزہ dua:دعا iman:ایمان islam:اسلام insan:انسان kitab:کتاب sabr:صبر shukar:شکر jannat:جنت akhirat:آخرت".split(" ").map(x=>x.split(":")));
+const URC={chh:"چھ",kh:"خ",gh:"غ",ch:"چ",sh:"ش",th:"تھ",dh:"دھ",ph:"پھ",bh:"بھ",jh:"جھ",aa:"ا",ee:"ی",oo:"و",ai:"ی",au:"و",a:"",i:"",u:"",e:"ی",o:"و",b:"ب",c:"ک",d:"د",f:"ف",g:"گ",h:"ہ",j:"ج",k:"ک",l:"ل",m:"م",n:"ن",p:"پ",q:"ق",r:"ر",s:"س",t:"ت",v:"و",w:"و",x:"کس",y:"ی",z:"ز"};
+function urdu(word){const w=word.toLowerCase();if(UR[w])return UR[w];
+ const t=w.match(/chh|kh|gh|ch|sh|th|dh|ph|bh|jh|aa|ee|oo|ai|au|[a-z]/g)||[];
+ return t.map((c,i)=>{if("aiu".includes(c)){if(i===0)return"ا";if(i===t.length-1)return c==="a"?"ا":c==="i"?"ی":"و"}return URC[c]??c}).join("")}
+const norm=w=>w.toLowerCase().replace(/['’`-]/g,"").replace(/ee/g,"i").replace(/oo/g,"u").replace(/(.)\1+/g,"$1");
+const PHRASES=[["bismillahir rahmanir raheem","بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"],["bismillah","بِسْمِ اللَّهِ"],["alhamdulillahi rabbil aalameen","الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ"],["alhamdulillah","الْحَمْدُ لِلَّهِ"],["subhanallah","سُبْحَانَ اللَّهِ"],["allahu akbar","اللَّهُ أَكْبَرُ"],["la ilaha illallah","لَا إِلَٰهَ إِلَّا اللَّهُ"],["muhammadur rasulullah","مُحَمَّدٌ رَسُولُ اللَّهِ"],["astaghfirullah","أَسْتَغْفِرُ اللَّهَ"],["inshaallah","إِنْ شَاءَ اللَّهُ"],["insha allah","إِنْ شَاءَ اللَّهُ"],["mashaallah","مَا شَاءَ اللَّهُ"],["assalamu alaikum","السَّلَامُ عَلَيْكُمْ"],["jazakallah khair","جَزَاكَ اللَّهُ خَيْرًا"],["sallallahu alaihi wasallam","صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ"],["radiyallahu anhu","رَضِيَ اللَّهُ عَنْهُ"],["inna lillahi wa inna ilaihi rajioon","إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ"]].map(([r,a])=>[r.split(" ").map(norm),a]);
+// Arabic written in English letters is swapped for Arabic script
+function speech(text,lang){
+ const words=text.split(/\s+/).filter(Boolean),out=[];let rest=[];
+ const flush=()=>{if(rest.length)out.push(...segments(rest.join(" "),lang));rest=[]};
+ for(let i=0;i<words.length;){
+  const hit=PHRASES.find(([p])=>p.every((x,k)=>norm((words[i+k]||"").replace(/[.,!?;:()"“”]/g,""))===x));
+  if(hit){flush();out.push({lang:"ar",text:hit[1]});i+=hit[0].length}else rest.push(words[i++])}
+ flush();return out}
+let hl=null;
+function chunks(items){
+ const out=[];let c={text:"",items:[]},prev="";
+ for(const it of items){
+  const s=it.str,kind=/[\u0600-\u06FF\uFB50-\uFEFF]/.test(s)?"a":/[A-Za-z]/.test(s)?"l":/[\u0900-\u0DFF]/.test(s)?"i":prev;
+  if(c.text&&kind!==prev){out.push(c);c={text:"",items:[]}}
+  prev=kind;c.text+=s+(it.hasEOL?" ":"");if(s.trim())c.items.push(it);
+  if(/[.!?۔؟]\s*$/.test(s)||c.text.length>200){out.push(c);c={text:"",items:[]}}}
+ out.push(c);return out.filter(x=>x.text.trim())}
+const idle=()=>{$("say").textContent="Listen";if(hl){hl=null;show()}};
 $("say").onclick=async()=>{
  if(!window.speechSynthesis)return say("Read-aloud is not available on this device.");
  if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();return idle()}
- const items=(await(await pdf.getPage(page)).getTextContent()).items;
- const parts=segments(items.map(x=>x.str+(x.hasEOL?" ":"")).join(""),book.language);
- if(!parts.length)return say("This page has no readable text. It may be a scanned image.");
- const missing=new Set();let last;
- for(const p of parts){
-  const v=voiceFor(p.lang);
-  if(!v&&(p.lang==="ar"||p.lang==="ur"||p.lang==="roman")){missing.add({ar:"Arabic",ur:"Urdu",roman:"Hindi (for Roman Urdu)"}[p.lang]);continue}
-  const u=new SpeechSynthesisUtterance(p.text);if(v)u.voice=v;u.lang=v?v.lang:TAGS[p.lang][0];
-  u.rate=+$("rate").value*(p.lang==="ar"?.85:1);u.onerror=idle;speechSynthesis.speak(u);last=u}
+ const queue=[];
+ for(const n of pagesOf(view_).filter(Boolean)){
+  const pg=await pdf.getPage(n),base=pg.getViewport({scale:1});
+  for(const c of chunks((await pg.getTextContent()).items)){
+   const rects=c.items.map(it=>{const [,,a,b,x,y]=it.transform,h=it.height||Math.hypot(a,b),r=base.convertToViewportRectangle([x,y-h*.25,x+it.width,y+h]);
+    return [Math.min(r[0],r[2])/base.width,Math.min(r[1],r[3])/base.height,Math.abs(r[2]-r[0])/base.width,Math.abs(r[3]-r[1])/base.height]});
+   for(const p of speech(c.text,book.language))queue.push({...p,mark:{page:n,rects}})}}
+ if(!queue.length)return say("This page has no readable text. It may be a scanned image.");
+ const missing=new Set(),names={en:"English",ar:"Arabic",ur:"Urdu",roman:"Urdu or Hindi",hi:"Hindi",kn:"Kannada",ml:"Malayalam",ta:"Tamil"};let last;
+ for(const p of queue){
+  let v=voiceFor(p.lang),text=p.text;
+  if(p.lang==="roman"){const u=speechSynthesis.getVoices().find(x=>/^ur/i.test(x.lang));
+   v=u||v;if(v)text=text.replace(/[A-Za-z]+/g,u?urdu:deva)}
+  if(!v&&p.lang!=="en"){missing.add(names[p.lang]);continue}
+  const u=new SpeechSynthesisUtterance(text);if(v)u.voice=v;u.lang=v?v.lang:TAGS[p.lang][0];
+  u.rate=+$("rate").value*(p.lang==="ar"?.85:1);u.onerror=idle;u.onstart=()=>{hl=p.mark;show()};speechSynthesis.speak(u);last=u}
  say(missing.size?"No voice on this device for: "+[...missing].join(", ")+". Install it, or try Microsoft Edge on a computer.":"");
  if(last){last.onend=idle;$("say").textContent="Stop"}};
 
