@@ -143,6 +143,11 @@ body:has(#profile[open]){overflow:hidden}
 .nrow{display:flex;align-items:center;gap:10px;padding:9px 6px;border-radius:12px;flex-wrap:wrap}.nrow.new{background:#c5a05926}
 .nic{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;overflow:hidden;background:var(--card);border:1px solid var(--line);font-size:1.25rem}.nic img{width:100%;height:100%;object-fit:cover}
 .nrow p{flex:1;min-width:160px;margin:0;line-height:1.35}.nrow small{opacity:.6;white-space:nowrap}.nbtns{display:flex;gap:6px;margin-left:54px;width:100%}.nbtns button{padding:6px 18px}
+.rhead{display:flex;align-items:center;gap:6px;margin-top:18px}.rhead h3{flex:1;margin:0;font:700 1.15rem Georgia,serif}.rhead button{width:34px;height:34px;padding:0}
+.rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding:10px 2px 16px;scrollbar-width:none}.rail::-webkit-scrollbar{display:none}
+.rail .book{flex:0 0 132px;scroll-snap-align:start;justify-content:flex-start}.ranked{counter-reset:r}.ranked .book{counter-increment:r;position:relative}
+.ranked .book::after{content:counter(r);position:absolute;top:-6px;left:-2px;font:700 2rem Georgia,serif;color:#fff;background:var(--em);border:2px solid var(--go);border-radius:0 0 12px 12px;padding:0 10px;line-height:1.3}
+@media (hover:none){.rhead button{display:none}}
 </style></head><body><div id="loading" hidden><div class="ring"></div><img id="lcover" alt=""><strong id="lname"></strong><span id="pct"></span></div><dialog id="setup"><h2 id="stitle">Create your profile</h2><form id="sf">
 <label>Username<input id="uname" required minlength="3" maxlength="20" pattern="[a-z0-9._]+" autocapitalize="none" autocomplete="off" placeholder="e.g. ibrahim_17"></label><small id="uhint">Small letters, numbers, dots and underscores.</small>
 <label>Name<input id="dname" required maxlength="40" autocomplete="name"></label>
@@ -196,7 +201,7 @@ body:has(#profile[open]){overflow:hidden}
 <div class="hero"><i class="lantern"></i><i class="lantern two"></i><small>السلام عليكم</small><h2>Read a little,<br>every day</h2><p id="streak">Choose a book to begin.</p></div>
 <div id="chips"></div>
 <div class="row"><input id="find" placeholder="Search title or author"><select id="lang"><option value="">All languages</option></select></div>
-<button id="cont" hidden></button><div id="shelf"></div>
+<button id="cont" hidden></button><div id="rows"></div><h3 id="allh" hidden>All books</h3><div id="shelf"></div>
 
 </section>
 <section id="reader" hidden>
@@ -229,23 +234,41 @@ async function load(){
  const fresh=check(list);$("admin").hidden=!adm.data;store("wol-books",fresh);
  const missing=fresh.filter(b=>!covers[b.id]).map(b=>b.id);
  if(missing.length){const r=await db.from("books").select("id,cover").in("id",missing);for(const c of r.data||[])if(c.cover)covers[c.id]=c.cover;store("wol-covers",covers)}
- books=fresh.map(b=>({...b,cover:covers[b.id]}));draw();streak()}
+ books=fresh.map(b=>({...b,cover:covers[b.id]}));draw();streak();loadRows()}
+async function loadRows(){
+ const [t,c,m]=await Promise.all([db.rpc("top_books"),db.from("categories").select("id,name").order("position").order("name"),db.from("book_categories").select("book_id,category_id")]);
+ const old=store("wol-rows")||{};
+ store("wol-rows",{top:t.error?old.top:t.data,cats:c.error?old.cats:c.data,links:m.error?old.links:m.data});draw()}
+function drawRows(q,lang){
+ const box=$("rows"),d=store("wol-rows")||{};box.textContent="";$("allh").hidden=true;
+ if(q)return;
+ const ok=b=>b&&(!lang||b.language===lang),byId=id=>books.find(b=>b.id===id);
+ const rail=(title,list,ranked)=>{if(!list.length)return;
+  const sec=document.createElement("section"),head=document.createElement("div"),line=document.createElement("div");box.append(sec);
+  head.className="rhead";line.className="rail"+(ranked?" ranked":"");sec.append(head,line);
+  head.append(Object.assign(document.createElement("h3"),{textContent:title}));
+  for(const [label,way,name] of [["‹",-1,"Scroll left"],["›",1,"Scroll right"]]){const n=document.createElement("button");n.textContent=label;n.setAttribute("aria-label",name+", "+title);n.onclick=()=>line.scrollBy({left:way*line.clientWidth*.8,behavior:"smooth"});head.append(n)}
+  for(const b of list)shelve(b,line)};
+ rail("Top reads",(d.top||[]).map(byId).filter(ok).slice(0,10),true);
+ for(const c of d.cats||[])rail(c.name,(d.links||[]).filter(x=>x.category_id===c.id).map(x=>byId(x.book_id)).filter(ok));
+ $("allh").hidden=!box.children.length}
 function draw(){
  chips();
  const last=store("wol-last"),lb=last&&books.find(b=>b.id===last.id),c=$("cont");c.hidden=!lb;c.textContent="";
  if(lb){if(lb.cover)c.append(Object.assign(new Image(),{src:lb.cover,alt:""}));c.append("Continue reading "+lb.title+", page "+last.page);c.onclick=()=>open_(lb)}
  const q=$("find").value.toLowerCase(),l=$("lang").value;$("shelf").textContent="";
+ drawRows(q,l);
  for(const b of books){
   if((!l||b.language===l)&&(b.title+" "+(b.author||"")).toLowerCase().includes(q))shelve(b);}
  if(!$("shelf").children.length)$("shelf").textContent="No books here yet."}
 function chips(){
  const box=$("chips");box.textContent="";
  for(const l of ["",...new Set(books.map(b=>b.language))]){const c=document.createElement("button");c.textContent=l||"All books";c.className=$("lang").value===l?"on":"";c.onclick=()=>{$("lang").value=l;draw()};box.append(c)}}
-function shelve(b){
- const e=document.createElement("button");e.className="book";e.style.animationDelay=Math.min($("shelf").children.length*70,700)+"ms";e.onpointermove=v=>{const r=e.getBoundingClientRect();e.style.setProperty("--x",((v.clientX-r.left)/r.width-.5)*14+"deg")};e.onpointerleave=()=>e.style.removeProperty("--x");e.onclick=()=>open_(b);
+function shelve(b,box=$("shelf")){
+ const e=document.createElement("button");e.className="book";e.style.animationDelay=Math.min(box.children.length*70,700)+"ms";e.onpointermove=v=>{const r=e.getBoundingClientRect();e.style.setProperty("--x",((v.clientX-r.left)/r.width-.5)*14+"deg")};e.onpointerleave=()=>e.style.removeProperty("--x");e.onclick=()=>open_(b);
  const add=(tag,p)=>e.append(Object.assign(document.createElement(tag),p));
  b.cover?add("img",{src:b.cover,alt:""}):add("i",{});
- add("strong",{textContent:b.title});if(b.author)add("small",{textContent:b.author});add("small",{textContent:b.language});$("shelf").append(e)}
+ add("strong",{textContent:b.title});if(b.author)add("small",{textContent:b.author});add("small",{textContent:b.language});box.append(e)}
 async function loadWords(){
  for(let from=0;;from+=1000){const {data,error}=await db.from("words").select().order("word").order("lang").range(from,from+999);
   if(error)return;for(const r of data)(r.lang==="ur"?UR:ARW)[r.word]=r.correct;if(data.length<1000)return}}
