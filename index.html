@@ -155,6 +155,9 @@ body:has(#profile[open]){overflow:hidden}
 .wstat{flex:1;border:0;background:none;padding:6px}.wstat b{display:block;font:700 1.4rem Georgia,serif}.wstat:disabled{opacity:1;cursor:default;color:var(--fg)}
 .wbtns{display:flex;flex-wrap:wrap;gap:8px}.wbtns button{flex:1;min-width:110px;border-radius:10px}.wlock{text-align:center;border-top:1px solid var(--line);padding:28px 10px}
 .wrow{width:100%;border-radius:12px}.person{cursor:pointer}
+#rstate{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:3;font-size:.75rem;padding:4px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line);pointer-events:none;max-width:70vw}#rstate:empty,body.full #rstate{display:none}
+.person .ava{width:46px;height:46px;flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--em);color:#fff;font-weight:700}.person .ava img{width:100%;height:100%}
+.person .who strong,.person .who small{display:block}.person .who small{opacity:.65;font-weight:400}
 </style></head><body><div id="loading" hidden><div class="ring"></div><img id="lcover" alt=""><strong id="lname"></strong><span id="pct"></span></div><dialog id="setup"><h2 id="stitle">Create your profile</h2><form id="sf">
 <label>Username<input id="uname" required minlength="3" maxlength="20" pattern="[a-z0-9._]+" autocapitalize="none" autocomplete="off" placeholder="e.g. ibrahim_17"></label><small id="uhint">Small letters, numbers, dots and underscores.</small>
 <label>Name<input id="dname" required maxlength="40" autocomplete="name"></label>
@@ -211,7 +214,7 @@ body:has(#profile[open]){overflow:hidden}
 <button id="cont" hidden></button><div id="rows"></div><h3 id="allh" hidden>All books</h3><div id="shelf"></div>
 
 </section>
-<section id="reader" hidden>
+<section id="reader" hidden><div id="rstate" role="status"></div>
 <div class="row" id="top"><button id="back">← Library</button><span class="grow"></span><button id="say">Listen</button>
 <details id="menu"><summary aria-label="More options">⋮</summary><div>
 <label>Reading speed <select id="rate" aria-label="Reading speed"><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></label><button id="mark">☆ Bookmark</button><select id="marks" aria-label="Bookmarks"></select><button id="fs">Full screen</button></div></details></div>
@@ -411,12 +414,11 @@ async function mark(){
  store("wol-last",{id:book.id,page});$("seek").max=pdf.numPages;$("seek").value=page;$("seek").dir=book.dir;marks();quizCheck();
  $("num").textContent=page+" / "+pdf.numPages;
  clearTimeout(saveT);pending={user_id:user.id,book_id:book.id,page};saveT=setTimeout(saveNow,2500)}
-let saveT,pending,savedDay;
+let saveT,pending;
 async function saveNow(){
  clearTimeout(saveT);const p=pending;pending=null;if(!p)return;
  await db.from("progress").upsert(p);
- const day=new Date().toLocaleDateString("en-CA");
- if(savedDay!==p.user_id+day){const r=await db.from("reading_days").upsert({user_id:p.user_id,day},{ignoreDuplicates:true});if(!r.error)savedDay=p.user_id+day}}
+}
 addEventListener("visibilitychange",()=>{if(document.hidden)saveNow()});
 const MARK=new Set("hai hain ka ki ke ko aur nahi nahin kya mein se yeh ye woh wo hum aap ap kar karo karna karte tha thi liye jo bhi ek par phir agar lekin apne tum".split(" "));
 const WORDS={hai:"है",hain:"हैं",mein:"में",main:"मैं",nahi:"नहीं",nahin:"नहीं",kya:"क्या",kyun:"क्यूँ",yeh:"ये",ye:"ये",woh:"वो",wo:"वो",aur:"और",se:"से",ke:"के",ki:"की",ka:"का",ko:"को",hum:"हम",aap:"आप",ap:"आप",liye:"लिए",par:"पर",phir:"फिर",bhi:"भी",ek:"एक",allah:"अल्लाह",deen:"दीन",ilm:"इल्म",namaz:"नमाज़",quran:"क़ुरआन",nabi:"नबी",rasool:"रसूल",hadees:"हदीस",musalman:"मुसलमान",zindagi:"ज़िंदगी",bahut:"बहुत",acha:"अच्छा",accha:"अच्छा",chahiye:"चाहिए",unhon:"उन्होंने",tum:"तुम"};
@@ -700,9 +702,9 @@ function drawPeople(){
  for(const b of $("ftabs").children)b.className=b.dataset.t===tab?"on":"";
  const box=$("flist"),list=people.filter(lists[tab]);box.textContent=list.length?"":tab==="requests"?"No follow requests.":"Nobody here yet. Search above to find readers.";
  for(const x of list)person(box,x)}
+function face(row,x){const src=picSrc(x.avatar),a=el(row,"span",src?"":x.name[0].toUpperCase(),"ava");if(src)a.append(Object.assign(new Image(),{src,alt:""}))}
 function person(box,x){
- const row=el(box,"div","","person"),src=picSrc(x.avatar);if(src)row.append(Object.assign(new Image(),{src,alt:""}));
- el(row,"button",x.name+" (@"+x.username+")","who");row.onclick=e=>{if(!e.target.closest("button:not(.who)"))viewReader(x.id)};
+ const row=el(box,"div","","person");face(row,x);const who=el(row,"button","","who");el(who,"strong",x.name);el(who,"small","@"+x.username);row.onclick=e=>{if(!e.target.closest("button:not(.who)"))viewReader(x.id)};
  const act=(label,fn,args)=>el(row,"button",label).onclick=async e=>{e.target.disabled=true;const r=await db.rpc(fn,args);
   if(r.error){e.target.disabled=false;return $("fhint").textContent="That did not work. Try again."}
   const open=$("fview").dataset.id;await loadPeople();$("fview").textContent="";if(open)viewReader(open);if($("fq").value.length>1)search()};
@@ -740,8 +742,7 @@ async function readerList(id,kind){
  const r=await db.rpc("reader_list",{other:id,kind}),box=$("wlist");if(!box||$("who").dataset.id!==id)return;box.textContent="";
  if(r.error)return box.textContent="Could not load the list.";
  el(box,"h3",kind==="followers"?"Followers":"Following");if(!r.data.length)el(box,"div","Nobody yet.");
- for(const y of r.data){const row=el(box,"button","","person wrow"),src=picSrc(y.avatar);if(src)row.append(Object.assign(new Image(),{src,alt:""}));
-  el(row,"span",y.name+" (@"+y.username+")","who");row.onclick=()=>viewReader(y.id)}
+ for(const y of r.data){const row=el(box,"button","","person wrow");face(row,y);const who=el(row,"span","","who");el(who,"strong",y.name);el(who,"small","@"+y.username);row.onclick=()=>viewReader(y.id)}
  box.scrollIntoView({behavior:"smooth"})}
 $("wx").onclick=()=>$("who").close();
 async function search(){
@@ -926,7 +927,7 @@ function drawStats(){
  const tile=(box,big,text,cls)=>{const e=el(box,"div","","tile "+(cls||""));el(e,"b",big);el(e,"span",text);return e};
  let box=$("pnums");box.textContent="";
  if(failed)box.textContent="Could not load your streak. Check your connection.";
- else{tile(box,now,"day streak");tile(box,best,"longest streak");tile(box,days.size,"days read");if(stats.xp!=null)tile(box,stats.xp,"quiz XP")}
+ else{tile(box,now,"day streak");tile(box,best,"longest streak");tile(box,days.size,"days read");const mid=limits().mid;if(mid)tile(box,(mid/60).toFixed(1),"min per page");if(stats.xp!=null)tile(box,stats.xp,"quiz XP")}
  let week=0;const w=new Date();for(let i=0;i<7;i++){week+=time[dayKey(w)]||0;w.setDate(w.getDate()-1)}
  box=$("rings");box.textContent="";
  for(const [sec,target,label] of [[time[dayKey(today)]||0,goal,"today"],[week,goal*7,"last 7 days"]]){
@@ -942,14 +943,32 @@ function drawStats(){
 $("goal").onchange=async()=>{const g=+$("goal").value;store("wol-goal-"+user.id,g);drawStats();
  if(me){const r=await db.from("profiles").update({goal_minutes:g}).eq("id",user.id);if(!r.error)me.goal_minutes=g}};
 async function goTo(b,n){$("profile").close();await saveNow();view("lib");await open_(b);if(!$("reader").hidden)await jump(n)}
-let lastTouch=Date.now();
-for(const t of ["pointerdown","keydown","scroll","pointermove"])addEventListener(t,()=>lastTouch=Date.now(),{passive:true,capture:true});
-setInterval(()=>{if(!user||$("reader").hidden||$("profile").open)return;
- if(!reading&&(document.hidden||Date.now()-lastTouch>18e4))return;
- const t=store(timeKey())||{},k=dayKey(new Date());t[k]=(t[k]||0)+15;store(timeKey(),t)},15000);
+// Counts time only when pages are really being read. Each reader's own pace sets the limits.
+let track=null;
+const paceList=()=>store("wol-pace-"+user.id)||[];
+function limits(){
+ const l=[...paceList()].sort((a,b)=>a-b),mid=l.length>=5?l[l.length>>1]:0,two=spread?1.5:1,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+ return{mid,min:(mid?clamp(mid*.25,8,20):8)*two,max:(mid?clamp(mid*3,90,360):240)*two}}
+function addTime(n){
+ const t=store(timeKey())||{},k=dayKey(new Date()),was=t[k]||0;t[k]=was+Math.round(n);store(timeKey(),t);
+ if(was<60&&t[k]>=60)syncTime().then(streak)}
+function finishPage(){
+ if(track?.counted&&!track.heard)store("wol-pace-"+user.id,[...paceList(),Math.round(Math.min(track.dwell,limits().max)/(spread?2:1))].slice(-30));track=null}
+setInterval(()=>{
+ if(!user){track=null;return}
+ if($("reader").hidden){finishPage();return}
+ const key=book.id+":"+page;if(track?.key!==key){finishPage();track={key,dwell:0,counted:false}}
+ const {min,max}=limits(),say_=t=>$("rstate").textContent=t;
+ if(reading){track.heard=true;addTime(1);return say_("● Counting: listening")}
+ if(document.hidden||!document.hasFocus()||document.querySelector("dialog[open]"))return say_("Paused");
+ track.dwell++;
+ if(track.dwell>max)return say_("Paused: turn the page to keep counting");
+ if(track.counted){addTime(1);say_("● Counting your reading")}
+ else if(track.dwell>=min){track.counted=true;addTime(track.dwell);say_("● Counting your reading")}
+ else say_("Checking…")},1000);
 async function syncTime(){
  if(!user)return;const day=dayKey(new Date()),sec=store(timeKey())?.[day];if(!sec)return;
- const row={user_id:user.id,day};
+ const row={user_id:user.id,day};if(sec<60)return;
  await db.from("reading_days").upsert(row,{ignoreDuplicates:true});
  await db.from("reading_days").update({seconds:sec}).match(row).lt("seconds",sec)}
 setInterval(()=>{if(!$("reader").hidden)syncTime()},60000);
