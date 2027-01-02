@@ -106,31 +106,51 @@ dialog::backdrop{background:#031b16bb;backdrop-filter:blur(4px)}dialog[open]{dis
 body:has(#profile[open]){overflow:hidden}
 #profile label.up{justify-content:center;padding:10px;border-radius:99px;cursor:pointer}#picbox button{margin:4px 0}
 .rank img{width:32px;height:32px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px}
+#gear{position:fixed;z-index:3;top:calc(10px + env(safe-area-inset-top,0px));right:64px;display:flex;padding:9px}
+#profile.set .phead,#profile.set #gear{display:none}#pset{padding-top:calc(60px + env(safe-area-inset-top,0px))}#pset h2{margin:0}
+#cjoin,#cnew{padding:0;border:0;background:none;gap:8px}
+#fform{padding:0;border:0;background:none;gap:8px}#ftabs .on{background:var(--em);color:#fff}
+.person{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;margin:6px 0}
+.person img{width:40px;height:40px;border-radius:50%;object-fit:cover}.person .who{flex:1;min-width:120px;text-align:left;border:0;background:none;overflow-wrap:anywhere}
 </style></head><body><div id="loading" hidden><div class="ring"></div><img id="lcover" alt=""><strong id="lname"></strong><span id="pct"></span></div><dialog id="setup"><h2 id="stitle">Create your profile</h2><form id="sf">
 <label>Username<input id="uname" required minlength="3" maxlength="20" pattern="[a-z0-9._]+" autocapitalize="none" autocomplete="off" placeholder="e.g. ibrahim_17"></label><small id="uhint">Small letters, numbers, dots and underscores.</small>
 <label>Name<input id="dname" required maxlength="40" autocomplete="name"></label>
 <label>Reading language<select id="plang"></select></label>
 <label>Bio (optional)<input id="bio" maxlength="150"></label>
 <button class="main">Save profile</button><button type="button" id="sx">Log out</button></form></dialog>
-<dialog id="profile"><button id="px" aria-label="Close">✕</button>
+<dialog id="profile"><button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M10 2h4l.5 3 2 1.2 2.8-1.1 2 3.4-2.3 2v2.4l2.3 2-2 3.4-2.8-1.1-2 1.2-.5 3h-4l-.5-3-2-1.2-2.8 1.1-2-3.4 2.3-2v-2.4l-2.3-2 2-3.4 2.8 1.1 2-1.2z"/></svg></button><button id="px" aria-label="Close">✕</button>
 <div class="phead"><div id="big"></div><h2 id="pname"></h2><p id="puser"></p><p id="pbio"></p><p id="pmail"></p><p id="pstats"></p></div>
-<div class="pbody"><button id="edit" class="main">Edit profile</button>
-<button id="pic">Change photo</button><div id="picbox" hidden><p id="pichint" role="status"></p>
-<label class="main up">Upload my photo<input id="picfile" type="file" accept="image/jpeg,image/png,image/webp" hidden></label>
-<div id="presets"></div><button id="picoff">Remove photo</button></div>
-<h3>Streak</h3><div class="grid" id="pnums"></div>
+<div class="pbody" id="pmain">
+<div class="grid" id="counts"></div><button id="people">Find readers and friends</button><h3>Streak</h3><div class="grid" id="pnums"></div>
 <h3>Reading goals</h3><div class="grid" id="rings"></div>
-<label>Daily goal <select id="goal"><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option></select></label>
 <h3>Last 5 weeks</h3><div id="cal"></div>
 <h3>Badges</h3><div class="grid" id="badges"></div>
-<h3>Leaderboard</h3><label>Show my name and reading time <input type="checkbox" id="join"></label>
-<label>Period <select id="period"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="0">All time</option></select></label><div id="board" aria-live="polite"></div>
+<h3>Leaderboard</h3><label>Period <select id="period"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="0">All time</option></select></label><div id="board" aria-live="polite"></div>
+<h3>Reading circles</h3><p id="chint" role="status"></p><div id="circles"></div>
+<form id="cjoin"><input id="ccode" placeholder="Invite code" required maxlength="12" autocomplete="off"><button>Join circle</button></form>
+<form id="cnew"><input id="cname" placeholder="New circle name" required maxlength="40"><select id="cbook" aria-label="Book to read" required></select><button class="main">Create circle</button></form>
+<small>Members of a circle see your name, photo, page in the shared book and last 7 days of reading time, even if your profile is private.</small>
 <h3>My private notes</h3><button id="allnotes">Open my notes</button>
 <h3>My books</h3><div id="mybooks"></div>
 <h3>Bookmarks on this device</h3><div id="mymarks"></div>
+</div>
+<div class="pbody" id="pfr" hidden><button id="fback">‹ Back to profile</button><h2>Friends</h2><p id="fhint" role="status"></p>
+<form id="fform"><input id="fq" placeholder="Search by name or username" minlength="2" maxlength="40" required><button class="main">Search</button></form>
+<div id="fview"></div>
+<div class="row" id="ftabs"><button data-t="friends">Friends</button><button data-t="followers">Followers</button><button data-t="following">Following</button><button data-t="requests">Requests</button></div><div id="flist"></div></div>
+<div class="pbody" id="pset" hidden><button id="pback">‹ Back to profile</button><h2>Settings</h2>
+<h3>Account</h3><button id="edit" class="main">Edit profile</button>
+<button id="pic">Change photo</button><div id="picbox" hidden><p id="pichint" role="status"></p>
+<label class="main up">Upload my photo<input id="picfile" type="file" accept="image/jpeg,image/png,image/webp" hidden></label>
+<div id="presets"></div><button id="picoff">Remove photo</button></div>
+<h3>Privacy</h3><label>Who can see my profile <select id="vis"><option value="public">Public</option><option value="private">Private</option></select></label>
+<label>Show my name and reading time <input type="checkbox" id="join"></label>
+<p id="vishint" role="status"></p>
 <h3>Two-step login</h3><p id="tstat" role="status"></p><button id="tbtn" hidden></button>
 <form id="tset" hidden><img id="qr" alt="QR code for your authenticator app" width="200" height="200" style="margin:auto;background:#fff;padding:8px"><small id="secret" style="overflow-wrap:anywhere"></small><input id="tcode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="6-digit code"><button class="main">Confirm</button></form>
-<h3>Settings</h3><label>Reading theme <select id="theme"><option value="">Light</option><option value="sepia">Sepia</option><option value="dark">Dark</option></select></label><a id="admin" href="admin.html" hidden>Open admin page</a><button id="out">Log out</button></div></dialog><dialog id="notes"><h2 id="ntitle"></h2><p id="nhint" role="status"></p>
+<h3>Safety</h3><label>Let people find me in search <input type="checkbox" id="findme"></label><p id="shint" role="status"></p>
+<h3>Blocked readers</h3><div id="blocked"></div><h3>Reading</h3><label>Daily goal <select id="goal"><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option></select></label>
+<label>Reading theme <select id="theme"><option value="">Light</option><option value="sepia">Sepia</option><option value="dark">Dark</option></select></label><h3>Delete account</h3><button id="delme" style="color:#b3261e">Delete my account</button><h3>More</h3><a id="admin" href="admin.html" hidden>Open admin page</a><button id="out">Log out</button></div></dialog><dialog id="notes"><h2 id="ntitle"></h2><p id="nhint" role="status"></p>
 <form id="lock"><input id="np" type="password" minlength="8" required placeholder="Notes passphrase" autocomplete="off"><input id="np2" type="password" placeholder="Type it again" autocomplete="off"><button class="main">Unlock</button></form>
 <div id="open"><textarea id="ntext" maxlength="4000" rows="5" placeholder="Write your reflection"></textarea><button id="nsave" class="main">Save note</button><div id="nlist"></div></div>
 <button id="nx">Close</button></dialog><dialog id="mfa"><h2>Two-step login</h2><p id="mhint" role="status">Enter the 6-digit code from your authenticator app.</p>
@@ -495,14 +515,14 @@ function showMe(){const n=myName(),first=[...n][0].toUpperCase();$("av").textCon
 const dayKey=d=>d.toLocaleDateString("en-CA"),timeKey=()=>"wol-time-"+user.id;
 function el(box,tag,text,cls){const e=document.createElement(tag);e.textContent=text;e.className=cls||"";box.append(e);return e}
 async function openProfile(){
- if(!user||$("av").hidden)return;showMe();$("profile").showModal();$("profile").scrollTop=0;
+ if(!user||$("av").hidden)return;showMe();settings(false);$("profile").showModal();$("profile").scrollTop=0;
  $("goal").value=me?.goal_minutes||store("wol-goal-"+user.id)||10;
  const mine=()=>db.from("reading_days");
  let [d,p]=await Promise.all([mine().select("day,seconds").eq("user_id",user.id),db.from("progress").select("book_id,page").eq("user_id",user.id)]);
  if(d.error)d=await mine().select("day").eq("user_id",user.id);
  const time={...store(timeKey())};
  for(const x of d.data||[])time[x.day]=Math.max(time[x.day]||0,x.seconds||0);
- stats={days:new Set((d.data||[]).map(x=>x.day)),time,failed:!!d.error};const x=await db.from("quiz_results").select("score").eq("user_id",user.id);stats.xp=x.error?null:x.data.reduce((a,r)=>a+r.score*10,0);drawStats();$("join").checked=!!me?.show_on_board;drawBoard();drawMfa();
+ stats={days:new Set((d.data||[]).map(x=>x.day)),time,failed:!!d.error};const x=await db.from("quiz_results").select("score").eq("user_id",user.id);stats.xp=x.error?null:x.data.reduce((a,r)=>a+r.score*10,0);drawStats();$("join").checked=!!me?.show_on_board;showVis();drawBoard();drawMfa();drawCircles();loadPeople();$("findme").checked=me?.searchable!==false;$("shint").textContent="";loadBlocks();
  const box=$("mybooks"),mb=$("mymarks");box.textContent=mb.textContent="";
  for(const r of p.data||[]){const b=books.find(x=>x.id===r.book_id);if(b)el(box,"button",b.title+", page "+r.page).onclick=()=>goTo(b,r.page)}
  for(const b of books)for(const n of store("wol-marks-"+b.id)||[])el(mb,"button","★ "+b.title+", page "+n).onclick=()=>goTo(b,n);
@@ -542,6 +562,91 @@ $("picfile").onchange=async()=>{
  const c=document.createElement("canvas"),g=c.getContext("2d"),side=Math.min(img.width,img.height);c.width=c.height=200;
  g.fillStyle="#fff";g.fillRect(0,0,200,200);g.drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,200,200);img.close();
  savePic(c.toDataURL("image/jpeg",.85))};
+function settings(on,friends){$("pmain").hidden=on||!!friends;$("pset").hidden=!on;$("pfr").hidden=!friends;$("profile").classList.toggle("set",on||!!friends);$("profile").scrollTop=0}
+$("gear").onclick=()=>settings(true);$("pback").onclick=()=>settings(false);
+function showVis(){const pub=me?.is_public!==false;$("vis").value=pub?"public":"private";$("join").disabled=!pub;
+ $("vishint").textContent=pub?"Anyone logged in can follow you and see your profile and reading totals.":"Others see only your name, username and photo. You approve who follows you, and you are hidden from the leaderboard."}
+$("vis").onchange=async()=>{const is_public=$("vis").value==="public",r=await db.from("profiles").update({is_public}).eq("id",user.id).select("id");
+ if(r.error||!r.data.length){showVis();$("vishint").textContent="Could not save your choice. Try again.";return}
+ me.is_public=is_public;showVis();drawBoard()};
+async function drawCircles(){
+ const box=$("circles"),sel=$("cbook");sel.textContent="";for(const b of books)sel.add(new Option(b.title,b.id));
+ $("chint").textContent="";box.textContent="Loading…";await syncTime();
+ const r=await db.rpc("my_circles",{since:dayKey(new Date(Date.now()-6*864e5))});box.textContent="";
+ if(r.error)return box.textContent="Reading circles are not available right now.";
+ if(!r.data.length)box.textContent="You are not in a circle yet. Create one, or join with a friend’s code.";
+ for(const c of r.data){const e=el(box,"div","","note"),b=books.find(x=>x.id===c.book_id),total=c.members.reduce((a,m)=>a+m.minutes,0);
+  el(e,"strong",c.name);el(e,"div","Reading: "+(b?b.title:"a book no longer available"));el(e,"div","Invite code: "+c.code);
+  el(e,"div","Team challenge: "+total+" of 300 minutes in the last 7 days"+(total>=300?" 🏅":""));
+  const bar=el(e,"progress","");bar.max=300;bar.value=total;bar.style.width="100%";
+  for(const m of c.members){const row=el(e,"div",m.name+": "+(m.page?"page "+m.page:"not started")+", "+m.minutes+" min","rank"+(m.is_me?" mine":"")),src=picSrc(m.avatar);if(src)row.prepend(Object.assign(new Image(),{src,alt:""}))}
+  if(b)el(e,"button","Read this book").onclick=async()=>{$("profile").close();await saveNow();view("lib");open_(b)};
+  el(e,"button",c.is_owner?"Delete circle":"Leave circle").onclick=async()=>{if(!confirm(c.is_owner?"Delete this circle for everyone?":"Leave this circle?"))return;
+   const x=await db.rpc("leave_circle",{cid:c.id});x.error?$("chint").textContent="That did not work. Try again.":drawCircles()}}}
+async function circleAction(name,args,form){
+ const btn=form.querySelector("button");btn.disabled=true;const r=await db.rpc(name,args);btn.disabled=false;
+ if(r.error)return $("chint").textContent=r.error.code==="P0001"?r.error.message:"That did not work. Try again.";
+ form.reset();drawCircles()}
+$("cjoin").onsubmit=e=>{e.preventDefault();circleAction("join_circle",{invite:$("ccode").value.trim()},e.target)};
+$("cnew").onsubmit=e=>{e.preventDefault();circleAction("create_circle",{cname:$("cname").value.trim(),book:$("cbook").value},e.target)};
+let people=[],tab="friends";
+const lists={friends:x=>x.i_follow==="yes"&&x.follows_me==="yes",followers:x=>x.follows_me==="yes",following:x=>x.i_follow!=="no",requests:x=>x.follows_me==="pending"};
+async function loadPeople(){
+ const r=await db.rpc("my_people");people=r.error?[]:r.data;
+ $("fhint").textContent=r.error?"Friends are not available right now.":"";
+ const box=$("counts");box.textContent="";
+ for(const [k,label] of [["friends","friends"],["followers","followers"],["following","following"],["requests","requests"]]){
+  const n=people.filter(k==="following"?x=>x.i_follow==="yes":lists[k]).length;if(k==="requests"&&!n)continue;
+  const b=el(box,"button","","tile");el(b,"b",n);el(b,"span",label);b.onclick=()=>{tab=k;openPeople()}}
+ drawPeople()}
+function drawPeople(){
+ for(const b of $("ftabs").children)b.className=b.dataset.t===tab?"on":"";
+ const box=$("flist"),list=people.filter(lists[tab]);box.textContent=list.length?"":tab==="requests"?"No follow requests.":"Nobody here yet. Search above to find readers.";
+ for(const x of list)person(box,x)}
+function person(box,x){
+ const row=el(box,"div","","person"),src=picSrc(x.avatar);if(src)row.append(Object.assign(new Image(),{src,alt:""}));
+ el(row,"button",x.name+" (@"+x.username+")","who").onclick=()=>viewReader(x.id);
+ const act=(label,fn,args)=>el(row,"button",label).onclick=async e=>{e.target.disabled=true;const r=await db.rpc(fn,args);
+  if(r.error){e.target.disabled=false;return $("fhint").textContent="That did not work. Try again."}
+  const open=$("fview").dataset.id;await loadPeople();$("fview").textContent="";if(open)viewReader(open);if($("fq").value.length>1)search()};
+ if(x.follows_me==="pending"){act("Accept","answer_request",{other:x.id,ok:true});act("Decline","answer_request",{other:x.id,ok:false})}
+ else if(tab==="followers"&&x.follows_me==="yes")act("Remove","answer_request",{other:x.id,ok:false});
+ if(x.i_follow==="no")act("Follow","follow_reader",{other:x.id});else act(x.i_follow==="yes"?"Unfollow":"Cancel request","unfollow_reader",{other:x.id})}
+async function viewReader(id){
+ const box=$("fview");box.dataset.id=id;const r=await db.rpc("reader_profile",{other:id});if(box.dataset.id!==id)return;box.textContent="";
+ if(r.error||!r.data)return box.textContent="Could not open that profile.";
+ const x=r.data,e=el(box,"div","","note");el(e,"strong",x.name+" (@"+x.username+")");
+ if(x.locked)el(e,"div","This account is private. Follow and wait for approval to see more.");
+ else{if(x.bio)el(e,"div",x.bio);el(e,"div",x.days+" days read, "+x.minutes+" minutes");el(e,"div",x.followers+" followers, "+x.following+" following")}
+ el(e,"button","Block").onclick=async()=>{if(!confirm("Block "+x.name+"? You will not see each other, and any follows are removed."))return;
+  const b=await db.rpc("block_reader",{other:id});if(b.error)return $("fhint").textContent="Could not block. Try again.";
+  box.textContent="";delete box.dataset.id;$("fhint").textContent="Blocked.";await loadPeople();loadBlocks();drawBoard();drawCircles()};
+ el(e,"button","Report").onclick=async()=>{const reason=prompt("What is wrong with this profile?")?.trim();if(!reason)return;
+  const b=await db.rpc("report_reader",{other:id,reason:reason.slice(0,300)});$("fhint").textContent=b.error?"Could not send the report. Try again.":"Report sent to the library admin."};
+ el(e,"button","Close profile").onclick=()=>{box.textContent="";delete box.dataset.id}}
+async function search(){
+ const q=$("fq").value.trim(),r=await db.rpc("find_readers",{q}),box=$("fview");delete box.dataset.id;box.textContent="";
+ if(r.error)return box.textContent="Search did not work. Try again.";
+ if(!r.data.length)box.textContent="No reader found.";for(const x of r.data)person(box,x)}
+function openPeople(){settings(false,true);$("fview").textContent="";$("fq").value="";drawPeople()}
+$("people").onclick=openPeople;$("fback").onclick=()=>settings(false);
+$("fform").onsubmit=e=>{e.preventDefault();search()};
+for(const b of $("ftabs").children)b.onclick=()=>{tab=b.dataset.t;drawPeople()};
+async function loadBlocks(){
+ const r=await db.rpc("my_blocks"),box=$("blocked");box.textContent="";
+ if(r.error)return box.textContent="Could not load your blocked list.";
+ if(!r.data.length)box.textContent="You have not blocked anyone.";
+ for(const x of r.data){const row=el(box,"div","","person");el(row,"span",x.name+" (@"+x.username+")","who");
+  el(row,"button","Unblock").onclick=async()=>{const u=await db.rpc("unblock_reader",{other:x.id});if(u.error)return $("shint").textContent="Could not unblock. Try again.";loadBlocks();loadPeople();drawBoard();drawCircles()}}}
+$("findme").onchange=async()=>{const searchable=$("findme").checked,r=await db.from("profiles").update({searchable}).eq("id",user.id).select("id");
+ if(r.error||!r.data.length){$("findme").checked=!searchable;$("shint").textContent="Could not save your choice. Try again.";return}
+ me.searchable=searchable;$("shint").textContent="Saved."};
+$("delme").onclick=async()=>{
+ if(prompt("This permanently deletes your account, notes, streaks and circles you created. Type DELETE to confirm.")!=="DELETE")return;
+ clearTimeout(saveT);pending=null;
+ const r=await db.rpc("delete_me");if(r.error)return $("shint").textContent=r.error.code==="P0001"?r.error.message:"Could not delete your account. Try again.";
+ try{for(const k of Object.keys(localStorage))if(k.startsWith("wol-"))localStorage.removeItem(k)}catch(x){}
+ await window.caches?.delete("wol-books");await db.auth.signOut({scope:"local"})};
 let factor,quizFor=null,quizList=[],quizNow=null;
 async function quizCheck(){
  $("qb").hidden=true;const id=book.id;
@@ -625,7 +730,7 @@ async function drawBoard(){
  r.data.forEach((x,i)=>{const row=el(box,"div",(i+1)+". "+x.name+" (@"+x.username+"): "+x.minutes+" min, "+x.days+(x.days===1?" day":" days"),"rank"+(x.is_me?" mine":"")),src=picSrc(x.avatar);if(src)row.prepend(Object.assign(new Image(),{src,alt:""}))})}
 $("period").onchange=drawBoard;
 $("join").onchange=async()=>{const on=$("join").checked,r=await db.from("profiles").update({show_on_board:on}).eq("id",user.id).select("id");
- if(r.error||!r.data.length){$("join").checked=!on;$("board").textContent="Could not save your choice. Create your profile first, then try again.";return}
+ if(r.error||!r.data.length){$("join").checked=!on;$("vishint").textContent="Could not save your choice. Create your profile first, then try again.";return}
  me.show_on_board=on;drawBoard()};
 function drawStats(){
  if(!stats)return;const {days,time,failed}=stats,goal=+$("goal").value,today=new Date();
