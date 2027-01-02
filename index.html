@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="preconnect" href="https://yazlhfeqjwgavuoklxyu.supabase.co"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Way of Light Library</title>
 <style>
 :root{--bg:#F9F7F2;--fg:#1E2421;--card:#fff;--em:#0D4A3E;--go:#C5A059;--line:#c5a05966}
@@ -46,12 +46,31 @@ body.full #host:not(.zoomed) canvas{touch-action:none}
 #menu>div{position:absolute;right:0;top:calc(100% + 6px);z-index:20;display:grid;gap:8px;width:220px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px #0004}
 #menu label{display:flex;justify-content:space-between;align-items:center}
 #tools i{width:1px;height:22px;background:#fff5}#num{min-width:58px;text-align:center}
-</style></head><body><main>
+#lang{display:none}
+header{background:#0D4A3Eee;backdrop-filter:blur(12px);border-radius:0 0 18px 18px}
+.hero{position:relative;overflow:hidden;background:linear-gradient(120deg,#062e26,#11705c,#0a3f34,#062e26);background-size:300% 300%;animation:flow 14s ease infinite;padding:40px 28px;border:1px solid var(--go)}
+.hero::before{content:"";position:absolute;inset:-60px;opacity:.16;background:repeating-conic-gradient(from 22.5deg,#C5A059 0 11deg,transparent 0 45deg) 0 0/70px 70px;animation:drift 30s linear infinite}
+.hero>*{position:relative}.hero h2{font-size:clamp(2rem,7vw,3.4rem);line-height:1.1;margin:6px 0}.hero small{font-size:1.3rem;color:#f1d794}
+#streak{display:inline-block;background:#ffffff1c;border:1px solid #f1d79466;border-radius:99px;padding:8px 18px}
+.hero .lamp{position:absolute;right:-30px;top:-30px;width:180px;height:180px;border-radius:50%;background:radial-gradient(#ffe8a8cc,#c5a05933 45%,transparent 70%);animation:glow 4s ease-in-out infinite}
+#chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0}#chips button{white-space:nowrap}#chips .on{background:var(--em);color:#fff;border-color:var(--go)}
+#find{border-radius:99px;padding:14px 22px;box-shadow:0 8px 24px #0d4a3e1a}
+.book{animation:rise .6s both;transform:perspective(700px) rotateY(var(--x,0deg));transition:transform .2s}.book strong{font-family:Georgia,serif;margin-top:8px}
+.skel{aspect-ratio:2/3;border-radius:10px;background:linear-gradient(100deg,#c5a05922 30%,#c5a05955 50%,#c5a05922 70%);background-size:300% 100%;animation:flow 1.4s linear infinite}
+#loading{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#062e26f2;color:#fff;text-align:center;padding:24px}
+#loading img{width:150px;border-radius:4px 12px 12px 4px;box-shadow:0 20px 50px #0009}#loading img:not([src]),#loading img[src=""]{display:none}
+.ring{width:44px;height:44px;border:4px solid #ffffff22;border-top-color:var(--go);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes flow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes drift{to{transform:translate(70px,70px)}}@keyframes glow{50%{transform:scale(1.25);opacity:.6}}
+@keyframes rise{from{opacity:0;translate:0 26px}}@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style></head><body><div id="loading" hidden><div class="ring"></div><img id="lcover" alt=""><strong id="lname"></strong><span id="pct"></span></div><main>
 <header><img src="data:image/webp;base64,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" alt=""><h1>Way of Light</h1><select id="theme" aria-label="Theme"><option value="">Light</option><option value="sepia">Sepia</option><option value="dark">Dark</option></select><button id="out" hidden>Log out</button></header>
 <p id="msg" role="status"></p>
 <form id="auth" hidden><input id="email" type="email" placeholder="Email" required><input id="pass" type="password" placeholder="Password (8 or more characters)" minlength="8" required><button class="main" value="in">Log in</button><button value="up">Create account</button></form>
 <section id="lib" hidden>
-<div class="hero"><h2>Read a little, every day</h2><p id="streak">Choose a book to begin.</p></div>
+<div class="hero"><div class="lamp"></div><small>السلام عليكم</small><h2>Read a little,<br>every day</h2><p id="streak">Choose a book to begin.</p></div>
+<div id="chips"></div>
 <div class="row"><input id="find" placeholder="Search title or author"><select id="lang"><option value="">All languages</option></select></div>
 <button id="cont" hidden></button><div id="shelf"></div>
 <p><a id="admin" href="admin.html" hidden>Open admin page</a></p>
@@ -77,20 +96,33 @@ const check=r=>{if(r.error){say(r.error.message);throw r.error}return r.data};
 function view(v){if(v!=="reader"){document.body.classList.remove("full");if(document.fullscreenElement)document.exitFullscreen()}stopRead();for(const x of ["auth","lib","reader"])$(x).hidden=x!==v;$("out").hidden=v==="auth"}
 function button(box,text,fn,cls){const b=document.createElement("button");b.textContent=text;b.className=cls||"";b.onclick=fn;box.append(b)}
 async function load(){
- view("lib");books=check(await db.from("books").select().order("created_at",{ascending:false}));
- $("admin").hidden=!check(await db.rpc("is_admin"));draw();streak()}
+ loadWords();view("lib");
+ const covers=store("wol-covers")||{};books=(store("wol-books")||[]).map(b=>({...b,cover:covers[b.id]}));
+ if(books.length)draw();else $("shelf").innerHTML='<i class="skel"></i>'.repeat(4);
+ const [list,adm]=await Promise.all([db.from("books").select("id,title,author,language,dir,path,published,created_at").order("created_at",{ascending:false}),db.rpc("is_admin")]);
+ const fresh=check(list);$("admin").hidden=!adm.data;store("wol-books",fresh);
+ const missing=fresh.filter(b=>!covers[b.id]).map(b=>b.id);
+ if(missing.length){const r=await db.from("books").select("id,cover").in("id",missing);for(const c of r.data||[])if(c.cover)covers[c.id]=c.cover;store("wol-covers",covers)}
+ books=fresh.map(b=>({...b,cover:covers[b.id]}));draw();streak()}
 function draw(){
+ chips();
  const last=store("wol-last"),lb=last&&books.find(b=>b.id===last.id),c=$("cont");c.hidden=!lb;c.textContent="";
  if(lb){if(lb.cover)c.append(Object.assign(new Image(),{src:lb.cover,alt:""}));c.append("Continue reading "+lb.title+", page "+last.page);c.onclick=()=>open_(lb)}
  const q=$("find").value.toLowerCase(),l=$("lang").value;$("shelf").textContent="";
  for(const b of books){
   if((!l||b.language===l)&&(b.title+" "+(b.author||"")).toLowerCase().includes(q))shelve(b);}
  if(!$("shelf").children.length)$("shelf").textContent="No books here yet."}
+function chips(){
+ const box=$("chips");box.textContent="";
+ for(const l of ["",...new Set(books.map(b=>b.language))]){const c=document.createElement("button");c.textContent=l||"All books";c.className=$("lang").value===l?"on":"";c.onclick=()=>{$("lang").value=l;draw()};box.append(c)}}
 function shelve(b){
- const e=document.createElement("button");e.className="book";e.onclick=()=>open_(b);
+ const e=document.createElement("button");e.className="book";e.style.animationDelay=Math.min($("shelf").children.length*70,700)+"ms";e.onpointermove=v=>{const r=e.getBoundingClientRect();e.style.setProperty("--x",((v.clientX-r.left)/r.width-.5)*14+"deg")};e.onpointerleave=()=>e.style.removeProperty("--x");e.onclick=()=>open_(b);
  const add=(tag,p)=>e.append(Object.assign(document.createElement(tag),p));
  b.cover?add("img",{src:b.cover,alt:""}):add("i",{});
  add("strong",{textContent:b.title});if(b.author)add("small",{textContent:b.author});add("small",{textContent:b.language});$("shelf").append(e)}
+async function loadWords(){
+ for(let from=0;;from+=1000){const {data,error}=await db.from("words").select().order("word").order("lang").range(from,from+999);
+  if(error)return;for(const r of data)(r.lang==="ur"?UR:ARW)[r.word]=r.correct;if(data.length<1000)return}}
 async function streak(){
  const r=await db.from("reading_days").select("day").eq("user_id",user.id);if(r.error)return;
  const days=new Set(r.data.map(x=>x.day)),d=new Date(),key=()=>d.toLocaleDateString("en-CA");let n=0;
@@ -98,25 +130,31 @@ async function streak(){
  while(days.has(key())){n++;d.setDate(d.getDate()-1)}
  const badge=days.size>=30?"Consistent Scholar":days.size>=7?"Seeker of Knowledge":days.size?"First Step":"";
  $("streak").textContent=n+" day streak"+(badge?", badge: "+badge:"")}
-async function bytes(b){
- const store=window.caches&&await caches.open("wol-books"),key=location.origin+"/book/"+b.path;
- let r=store&&await store.match(key);
- if(!r){const {signedUrl}=check(await db.storage.from("books").createSignedUrl(b.path,600));
-  r=await fetch(signedUrl);if(!r.ok){say("Could not download the book.");throw r.status}
-  if(store)await store.put(key,r.clone()).catch(()=>{})}
- return r.arrayBuffer()}
+async function openDoc(b){
+ const store_=window.caches&&await caches.open("wol-books"),key=location.origin+"/book/"+b.path,hit=store_&&await store_.match(key);
+ const opt={isEvalSupported:false};
+ if(hit)opt.data=await hit.arrayBuffer();
+ else if(b.path.startsWith("books/")){opt.url=b.path;opt.rangeChunkSize=131072}
+ else{opt.url=check(await db.storage.from("books").createSignedUrl(b.path,3600)).signedUrl;opt.rangeChunkSize=131072}
+ const task=pdfjsLib.getDocument(opt);
+ task.onProgress=p=>{if(p.total)$("pct").textContent=Math.min(99,Math.round(p.loaded/p.total*100))+"%"};
+ const doc=await task.promise;
+ if(!hit&&store_)doc.getData().then(d=>store_.put(key,new Response(d))).catch(()=>{});
+ return doc}
 async function open_(b){
- say("Opening…");book=b;
- pdf=await pdfjsLib.getDocument({data:await bytes(b),isEvalSupported:false}).promise;
- const p=check(await db.from("progress").select("page").eq("book_id",b.id).eq("user_id",user.id).maybeSingle());
- page=Math.min(p?p.page:1,pdf.numPages);view("reader");say();await build()}
+ book=b;say();$("pct").textContent="";$("lcover").src=b.cover||"";$("lname").textContent=b.title;$("loading").hidden=false;
+ try{
+  const [doc,p]=await Promise.all([openDoc(b),db.from("progress").select("page").eq("book_id",b.id).eq("user_id",user.id).maybeSingle()]);
+  pdf=doc;page=Math.min(p.data?.page||1,doc.numPages);view("reader");await build();
+ }catch(e){view("lib");say("Could not open this book. Check your connection and try again.")}
+ finally{$("loading").hidden=true}}
 let cv,cx,W,H,ratio,spread,view_=0,turn=null,imgs=new Map();
 const count=()=>spread?Math.floor(pdf.numPages/2)+1:pdf.numPages;
 const viewOf=p=>spread?Math.floor(p/2):p-1;
 const pagesOf=k=>(spread?[2*k,2*k+1]:[0,k+1]).map(p=>p>=1&&p<=pdf.numPages?p:0);
 function img(p){
  if(!p)return Promise.resolve(null);
- if(!imgs.has(p)){const doc=pdf;imgs.set(p,(async()=>{const pg=await doc.getPage(p),v=pg.getViewport({scale:1400/pg.getViewport({scale:1}).width}),c=document.createElement("canvas");
+ if(!imgs.has(p)){const doc=pdf;imgs.set(p,(async()=>{const pg=await doc.getPage(p),v=pg.getViewport({scale:Math.min(1600,Math.max(700,Math.round((W||500)*(devicePixelRatio||1)*1.25)))/pg.getViewport({scale:1}).width}),c=document.createElement("canvas");
   c.width=v.width;c.height=v.height;await pg.render({canvasContext:c.getContext("2d"),viewport:v}).promise;return c})())}
  return imgs.get(p)}
 const load_=k=>k<0||k>=count()?Promise.resolve([null,null]):Promise.all(pagesOf(k).map(img));
@@ -179,7 +217,7 @@ async function up(e){
 async function go(dir){if(turn||!cv)return;const T=await prepare(dir);if(T&&!turn){turn=T;finish(true)}}
 let hide;const fade=on=>{for(const id of ["exit","tools"])$(id).classList.toggle("gone",on)};
 const peek=()=>{fade(false);clearTimeout(hide);hide=setTimeout(()=>fade(true),3000)};
-async function setZoom(z){z=Math.round(Math.max(1,Math.min(3,z))*4)/4;if(!cv||turn||z===zoom)return;zoom=z;drag=null;$("zv").textContent=z*100+"%";$("host").classList.toggle("zoomed",z>1);await layout();const h=$("host");h.scrollLeft=(h.scrollWidth-h.clientWidth)/2}
+async function setZoom(z){z=Math.round(Math.max(1,Math.min(3,z))*4)/4;if(!cv||turn||z===zoom)return;zoom=z;drag=null;imgs.clear();$("zv").textContent=z*100+"%";$("host").classList.toggle("zoomed",z>1);await layout();const h=$("host");h.scrollLeft=(h.scrollWidth-h.clientWidth)/2}
 $("zin").onclick=()=>setZoom(zoom+.25);$("zout").onclick=()=>setZoom(zoom-.25);
 $("lt").onclick=()=>go(book.dir==="rtl"?1:-1);$("rt").onclick=()=>go(book.dir==="rtl"?-1:1);
 addEventListener("keydown",e=>{if($("reader").hidden)return;if(e.key==="+"||e.key==="=")setZoom(zoom+.25);if(e.key==="-")setZoom(zoom-.25)});
@@ -212,8 +250,14 @@ async function jump(p){if(turn||!p)return;page=Math.max(1,Math.min(pdf.numPages,
 async function mark(){
  store("wol-last",{id:book.id,page});$("seek").max=pdf.numPages;$("seek").value=page;$("seek").dir=book.dir;marks();
  $("num").textContent=page+" / "+pdf.numPages;
- check(await db.from("progress").upsert({user_id:user.id,book_id:book.id,page}));
- await db.from("reading_days").upsert({user_id:user.id,day:new Date().toLocaleDateString("en-CA")},{ignoreDuplicates:true})}
+ clearTimeout(saveT);pending={user_id:user.id,book_id:book.id,page};saveT=setTimeout(saveNow,2500)}
+let saveT,pending,savedDay;
+async function saveNow(){
+ clearTimeout(saveT);const p=pending;pending=null;if(!p)return;
+ await db.from("progress").upsert(p);
+ const day=new Date().toLocaleDateString("en-CA");
+ if(savedDay!==p.user_id+day){const r=await db.from("reading_days").upsert({user_id:p.user_id,day},{ignoreDuplicates:true});if(!r.error)savedDay=p.user_id+day}}
+addEventListener("visibilitychange",()=>{if(document.hidden)saveNow()});
 const MARK=new Set("hai hain ka ki ke ko aur nahi nahin kya mein se yeh ye woh wo hum aap ap kar karo karna karte tha thi liye jo bhi ek par phir agar lekin apne tum".split(" "));
 const WORDS={hai:"है",hain:"हैं",mein:"में",main:"मैं",nahi:"नहीं",nahin:"नहीं",kya:"क्या",kyun:"क्यूँ",yeh:"ये",ye:"ये",woh:"वो",wo:"वो",aur:"और",se:"से",ke:"के",ki:"की",ka:"का",ko:"को",hum:"हम",aap:"आप",ap:"आप",liye:"लिए",par:"पर",phir:"फिर",bhi:"भी",ek:"एक",allah:"अल्लाह",deen:"दीन",ilm:"इल्म",namaz:"नमाज़",quran:"क़ुरआन",nabi:"नबी",rasool:"रसूल",hadees:"हदीस",musalman:"मुसलमान",zindagi:"ज़िंदगी",bahut:"बहुत",acha:"अच्छा",accha:"अच्छा",chahiye:"चाहिए",unhon:"उन्होंने",tum:"तुम"};
 const CONS={chh:"छ",kh:"ख़",gh:"ग़",ch:"च",sh:"श",th:"थ",dh:"ध",ph:"फ",bh:"भ",jh:"झ",b:"ब",c:"क",d:"द",f:"फ़",g:"ग",h:"ह",j:"ज",k:"क",l:"ल",m:"म",n:"न",p:"प",q:"क़",r:"र",s:"स",t:"त",v:"व",w:"व",x:"क्स",y:"य",z:"ज़"};
@@ -365,7 +409,7 @@ $("say").onclick=async()=>{
  say(missing.size?"No voice on this device for: "+[...missing].join(", ")+". Install it, or try Microsoft Edge on a computer.":"");
  if(last){last.onend=idle;$("say").textContent="Stop"}};
 
-$("back").onclick=()=>{view("lib");streak()};
+$("back").onclick=async()=>{view("lib");await saveNow();streak()};
 onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d&&!$("reader").hidden)go(book.dir==="rtl"?-d:d)};
 $("find").oninput=$("lang").onchange=draw;
 $("theme").onchange=e=>document.body.dataset.t=e.target.value;
