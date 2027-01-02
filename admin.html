@@ -31,6 +31,7 @@ canvas{display:block;width:100%;max-width:720px;margin:auto;background:#fff;touc
 <h2>Add a book</h2><form id="add"><input id="title" placeholder="Title" required><input id="author" placeholder="Author"><select id="alang"></select><input id="file" type="file" accept="application/pdf"><select id="where"><option value="gh">GitHub (public, for many readers)</option><option value="sb">Supabase (private)</option></select>
 <input id="token" type="password" placeholder="GitHub access key (saved on this device)" autocomplete="off"><button type="button" id="forget">Forget saved key</button><button class="main">Upload book</button></form>
 <h2>Chapter quizzes</h2><form id="zf"><select id="zbook" required></select><input id="ztitle" placeholder="Chapter name" required><input id="zpage" type="number" min="1" placeholder="Last page of the chapter" required><fieldset><legend>Question 1</legend><input class="qq" placeholder="Question" required><input class="qo" placeholder="Answer A" required><input class="qo" placeholder="Answer B" required><input class="qo" placeholder="Answer C" required><select class="qa"><option value="0">Correct: A</option><option value="1">Correct: B</option><option value="2">Correct: C</option></select></fieldset><fieldset><legend>Question 2</legend><input class="qq" placeholder="Question" required><input class="qo" placeholder="Answer A" required><input class="qo" placeholder="Answer B" required><input class="qo" placeholder="Answer C" required><select class="qa"><option value="0">Correct: A</option><option value="1">Correct: B</option><option value="2">Correct: C</option></select></fieldset><fieldset><legend>Question 3</legend><input class="qq" placeholder="Question" required><input class="qo" placeholder="Answer A" required><input class="qo" placeholder="Answer B" required><input class="qo" placeholder="Answer C" required><select class="qa"><option value="0">Correct: A</option><option value="1">Correct: B</option><option value="2">Correct: C</option></select></fieldset><button class="main">Add quiz</button></form><div id="zlist"></div>
+<h2>Reports</h2><div id="rlist"></div>
 <h2>Word list</h2><form id="wf"><p>A CSV file with one word per line: roman,correct script</p><select id="wl"><option value="ur">Roman Urdu</option><option value="ar">Roman Arabic</option></select><input id="wfile" type="file" accept=".csv,.txt" required><button class="main">Upload words</button></form>
 <h2>Books</h2><div id="manage"></div></section></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -130,7 +131,7 @@ async function start(){
  if(a.nextLevel!=="aal2")return say("Admin access needs two-step login. Turn it on from your profile on the library page, then reload this page.");
  if(a.currentLevel!=="aal2"){say("Enter the code from your authenticator app.");$("mf").hidden=false;return}
  if(!check(await db.rpc("is_admin")))return say("This account is not an admin. Log out and use the admin account.");
- say();$("panel").hidden=false;await load();await quizzes()}
+ say();$("panel").hidden=false;await load();await quizzes();await reports()}
 $("mf").onsubmit=async e=>{e.preventDefault();const f=check(await db.auth.mfa.listFactors()).totp[0];
  check(await db.auth.mfa.challengeAndVerify({factorId:f.id,code:$("mcode").value}));$("mcode").value="";start()};
 async function quizzes(){
@@ -143,6 +144,14 @@ $("zf").onsubmit=async e=>{e.preventDefault();const all=c=>[...$("zf").querySele
  check(await db.rpc("save_quiz",{book:$("zbook").value,title:$("ztitle").value.trim(),page:+$("zpage").value,
   questions:all(".qq").map((q,i)=>({q,options:o.slice(i*3,i*3+3)})),answers:all(".qa").map(Number)}));
  $("zf").reset();say("Quiz added.");quizzes()};
+async function reports(){
+ const list=check(await db.rpc("admin_reports")),box=$("rlist");box.textContent=list.length?"":"No open reports.";
+ for(const x of list){const d=document.createElement("div"),p=document.createElement("p");d.className="row";
+  p.textContent="@"+x.username+" ("+x.name+"). Bio: "+(x.bio||"none")+". Reported by @"+(x.by||"unknown")+": "+x.reason;d.append(p);
+  if(x.avatar?.startsWith("data:image/jpeg;base64,")){const i=new Image(80,80);i.src=x.avatar;d.append(i)}
+  for(const [label,clear] of [["Remove photo and bio",true],["Dismiss",false]]){const b=document.createElement("button");b.textContent=label;
+   b.onclick=async()=>{check(await db.rpc("admin_resolve",{reporter_id:x.reporter,reported_id:x.reported,clear}));reports()};d.append(b)}
+  box.append(d)}}
 $("login").onsubmit=async e=>{e.preventDefault();say("Logging in…");check(await db.auth.signInWithPassword({email:$("email").value,password:$("pass").value}));$("pass").value="";start()};
 $("out").onclick=async()=>{await window.caches?.delete("wol-books");await db.auth.signOut();start()};
 start();
