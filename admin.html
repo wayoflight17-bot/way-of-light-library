@@ -29,7 +29,8 @@ canvas{display:block;width:100%;max-width:720px;margin:auto;background:#fff;touc
 <form id="mf" hidden><h2>Two-step login</h2><input id="mcode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="6-digit code"><button class="main">Verify</button></form>
 <section id="panel" hidden><p id="stats"></p>
 <h2>Add a book</h2><form id="add"><input id="title" placeholder="Title" required><input id="author" placeholder="Author"><select id="alang"></select><input id="file" type="file" accept="application/pdf"><select id="where"><option value="gh">GitHub (public, for many readers)</option><option value="sb">Supabase (private)</option></select>
-<input id="token" type="password" placeholder="GitHub access key (saved on this device)" autocomplete="off"><button type="button" id="forget">Forget saved key</button><button class="main">Upload book</button></form>
+<input id="token" type="password" placeholder="GitHub access key (saved on this device)" autocomplete="off"><button type="button" id="forget">Forget saved key</button><fieldset><legend>Categories for this book</legend><div id="addcats"></div></fieldset><button class="main">Upload book</button></form>
+<h2>Library categories</h2><form id="catf"><input id="catname" placeholder="New category name" maxlength="40" required><button class="main">Add category</button></form><div id="cats"></div>
 <h2>Chapter quizzes</h2><form id="zf"><select id="zbook" required></select><input id="ztitle" placeholder="Chapter name" required><input id="zpage" type="number" min="1" placeholder="Last page of the chapter" required><fieldset><legend>Question 1</legend><input class="qq" placeholder="Question" required><input class="qo" placeholder="Answer A" required><input class="qo" placeholder="Answer B" required><input class="qo" placeholder="Answer C" required><select class="qa"><option value="0">Correct: A</option><option value="1">Correct: B</option><option value="2">Correct: C</option></select></fieldset><fieldset><legend>Question 2</legend><input class="qq" placeholder="Question" required><input class="qo" placeholder="Answer A" required><input class="qo" placeholder="Answer B" required><input class="qo" placeholder="Answer C" required><select class="qa"><option value="0">Correct: A</option><option value="1">Correct: B</option><option value="2">Correct: C</option></select></fieldset><fieldset><legend>Question 3</legend><input class="qq" placeholder="Question" required><input class="qo" placeholder="Answer A" required><input class="qo" placeholder="Answer B" required><input class="qo" placeholder="Answer C" required><select class="qa"><option value="0">Correct: A</option><option value="1">Correct: B</option><option value="2">Correct: C</option></select></fieldset><button class="main">Add quiz</button></form><div id="zlist"></div>
 <h2>Reports</h2><div id="rlist"></div>
 <h2>Study circle reports</h2><div id="crlist"></div>
@@ -113,6 +114,8 @@ $("add").onsubmit=async e=>{e.preventDefault();
  if(github){const t=$("token").value.trim();if(!t)return say("Paste your GitHub access key first.");
   if(file.size>25*1048576)return say("This PDF is over 25 MB. Compress it first.");
   try{localStorage.setItem("wol-gh",t)}catch(x){}}
+ const picked=[...document.querySelectorAll("#addcats input:checked")].map(x=>x.value);
+ if($("addcats").querySelector("input")&&!picked.length)return say("Choose at least one category.");
  say("Uploading…");
  const cover=await coverOf(file).catch(()=>null);
  let path=crypto.randomUUID()+".pdf";
@@ -121,10 +124,12 @@ $("add").onsubmit=async e=>{e.preventDefault();
   path="books/"+slug+"-"+path.slice(0,6)+".pdf";
   await gh(path,"PUT",{message:"Add book",content:await base64(file)});
  }else check(await db.storage.from("books").upload(path,file,{contentType:"application/pdf"}));
- const r=await db.from("books").insert({title:$("title").value,author:$("author").value,language,cover,dir:["Arabic","Urdu"].includes(language)?"rtl":"ltr",path});
+ const r=await db.from("books").insert({title:$("title").value,author:$("author").value,language,cover,dir:["Arabic","Urdu"].includes(language)?"rtl":"ltr",path}).select("id").single();
  if(r.error&&!github)await db.storage.from("books").remove([path]);
- check(r);e.target.reset();$("token").value=getKey();$("where").onchange();
- say(github?"Book added. It can be opened in a few minutes, once GitHub publishes it.":"Book added.");load()};
+ check(r);
+ const linked=picked.length?await db.from("book_categories").insert(picked.map(category_id=>({book_id:r.data.id,category_id}))):{};
+ e.target.reset();$("token").value=getKey();$("where").onchange();
+ say(linked.error?"Book added, but its categories were not saved. Tick them under Library categories.":github?"Book added. It can be opened in a few minutes, once GitHub publishes it.":"Book added.");load();cats()};
 async function start(){
  const {data}=await db.auth.getSession();$("panel").hidden=true;$("out").hidden=!data.session;$("login").hidden=!!data.session;
  $("mf").hidden=true;if(!data.session)return say();
@@ -132,7 +137,7 @@ async function start(){
  if(a.nextLevel!=="aal2")return say("Admin access needs two-step login. Turn it on from your profile on the library page, then reload this page.");
  if(a.currentLevel!=="aal2"){say("Enter the code from your authenticator app.");$("mf").hidden=false;return}
  if(!check(await db.rpc("is_admin")))return say("This account is not an admin. Log out and use the admin account.");
- say();$("panel").hidden=false;await load();await quizzes();await reports();await roomReports()}
+ say();$("panel").hidden=false;await load();await cats();await quizzes();await reports();await roomReports()}
 $("mf").onsubmit=async e=>{e.preventDefault();const f=check(await db.auth.mfa.listFactors()).totp[0];
  check(await db.auth.mfa.challengeAndVerify({factorId:f.id,code:$("mcode").value}));$("mcode").value="";start()};
 async function quizzes(){
@@ -163,6 +168,20 @@ async function roomReports(){
    b.onclick=async()=>{if(action==="delete"&&!confirm("Delete this circle for all its members?"))return;
     check(await db.rpc("admin_resolve_room",{reporter_id:x.reporter,cid:x.circle,action}));roomReports()};d.append(b)}
   box.append(d)}}
+async function cats(){
+ const list=check(await db.from("categories").select().order("position").order("name")),all=check(await db.from("books").select("id,title").order("title")),links=check(await db.from("book_categories").select());
+ const pick=$("addcats"),box=$("cats"),open=new Set([...box.querySelectorAll("details[open]")].map(d=>d.dataset.id));pick.textContent=box.textContent="";
+ for(const c of list){
+  const l=el("label",pick,{});el("input",l,{type:"checkbox",value:c.id});l.append(" "+c.name);
+  const d=el("details",box,{open:open.has(c.id)});d.dataset.id=c.id;const head=el("summary",d,{});
+  const count=()=>head.textContent=c.name+" ("+d.querySelectorAll("input:checked").length+" books)";
+  for(const b of all){const row=el("label",d,{});row.style.display="block";
+   const tick=el("input",row,{type:"checkbox",checked:links.some(x=>x.book_id===b.id&&x.category_id===c.id)});row.append(" "+b.title);
+   tick.onchange=async()=>{const pair={book_id:b.id,category_id:c.id},x=tick.checked?await db.from("book_categories").insert(pair):await db.from("book_categories").delete().match(pair);
+    if(x.error){tick.checked=!tick.checked;say("Could not save that change.")}count()}}
+  el("button",d,{type:"button",textContent:"Delete category",onclick:async()=>{if(!confirm("Delete the category "+c.name+"? The books stay in the library."))return;check(await db.from("categories").delete().eq("id",c.id));cats()}});
+  count()}}
+$("catf").onsubmit=async e=>{e.preventDefault();check(await db.from("categories").insert({name:$("catname").value.trim(),position:Math.floor(Date.now()/1000)}));e.target.reset();say("Category added.");cats()};
 $("login").onsubmit=async e=>{e.preventDefault();say("Logging in…");check(await db.auth.signInWithPassword({email:$("email").value,password:$("pass").value}));$("pass").value="";start()};
 $("out").onclick=async()=>{await window.caches?.delete("wol-books");await db.auth.signOut();start()};
 start();
