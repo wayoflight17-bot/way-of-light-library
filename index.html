@@ -81,15 +81,59 @@ dialog::backdrop{background:#031b16bb;backdrop-filter:blur(4px)}dialog[open]{dis
 #profile h2,#profile p{margin:0;overflow-wrap:anywhere}#pmail{opacity:.7}#profile form{padding:0;border:0;background:none;margin:0}#profile label{display:flex;justify-content:space-between;align-items:center}
 #px{position:absolute;right:10px;top:10px;padding:4px 11px}#profile #admin{color:var(--fg);font-weight:700}#out{color:#b3261e}
 #setup{padding-top:20px}#setup form{padding:0;border:0;background:none;margin:0;text-align:left}#setup label{display:grid;gap:4px;font-weight:600}#puser{font-weight:700;color:#9a7a34}
+#profile{width:100%;max-width:none;height:100%;height:100dvh;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:var(--bg);overflow-y:auto}
+#profile[open]{display:block}#profile::before{display:none}
+.phead{background:linear-gradient(135deg,#052a22,#146b58);color:#fff;border-bottom:4px solid var(--go);padding:calc(48px + env(safe-area-inset-top,0px)) 16px 22px;display:grid;gap:4px;justify-items:center}
+#profile .phead #big{border-color:#F1D794;margin:0 0 6px}#profile .phead #puser{color:#F1D794}
+#px{position:fixed;z-index:3;top:calc(10px + env(safe-area-inset-top,0px));right:12px}
+.pbody{max-width:640px;margin:auto;padding:4px 16px 48px;display:grid;gap:10px;text-align:left}
+.pbody h3{font:700 1.15rem Georgia,serif;margin:18px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.tile b{display:block;font:700 1.7rem Georgia,serif}.tile.off{opacity:.5}
+.ring2{width:96px;height:96px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(var(--card) 60%,transparent 61%),conic-gradient(var(--go) calc(var(--p)*1%),var(--line) 0);font-weight:700}
+#cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}#cal span{text-align:center;border-radius:6px;padding:5px 0;font-size:.8rem;border:1px solid var(--line)}#cal .on{background:var(--em);color:#fff;border-color:var(--go)}
+.pbody>div>button{display:block;width:100%;text-align:left;margin:6px 0;border-radius:12px}
+.pbody label{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rank{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0;overflow-wrap:anywhere}.rank.mine{border:2px solid var(--go);font-weight:700}
+#notes{max-height:90dvh;overflow-y:auto;padding-top:16px}#lock,#open{display:grid;gap:8px;padding:0;border:0;background:none}
+#ntext{font:inherit;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--fg);resize:vertical;width:100%}
+.note{text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:12px;padding:10px;margin:6px 0}
+#quiz{max-height:90dvh;overflow-y:auto;padding-top:16px}#quiz fieldset{border:1px solid var(--line);border-radius:12px;display:grid;gap:6px}
+#av,#big{overflow:hidden}#av img,#big img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+#presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;max-height:260px;overflow-y:auto;margin:10px 0;padding:3px}
+#presets button{padding:0;border-radius:50%;aspect-ratio:1;overflow:hidden}#presets img{width:100%;height:100%;object-fit:cover}
+.pbody label.up{justify-content:center;padding:10px;border-radius:99px;cursor:pointer}#picbox button{margin:4px 0}
+.rank img{width:32px;height:32px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px}
 </style></head><body><div id="loading" hidden><div class="ring"></div><img id="lcover" alt=""><strong id="lname"></strong><span id="pct"></span></div><dialog id="setup"><h2 id="stitle">Create your profile</h2><form id="sf">
 <label>Username<input id="uname" required minlength="3" maxlength="20" pattern="[a-z0-9._]+" autocapitalize="none" autocomplete="off" placeholder="e.g. ibrahim_17"></label><small id="uhint">Small letters, numbers, dots and underscores.</small>
 <label>Name<input id="dname" required maxlength="40" autocomplete="name"></label>
 <label>Reading language<select id="plang"></select></label>
 <label>Bio (optional)<input id="bio" maxlength="150"></label>
 <button class="main">Save profile</button><button type="button" id="sx">Log out</button></form></dialog>
-<dialog id="profile"><button id="px" aria-label="Close">✕</button><div id="big"></div><h2 id="pname"></h2><p id="puser"></p><p id="pbio"></p><p id="pmail"></p><p id="pstats"></p>
-<button id="edit" class="main">Edit profile</button>
-<label>Reading theme <select id="theme" aria-label="Theme"><option value="">Light</option><option value="sepia">Sepia</option><option value="dark">Dark</option></select></label><a id="admin" href="admin.html" hidden>Open admin page</a><button id="out">Log out</button></dialog><main>
+<dialog id="profile"><button id="px" aria-label="Close">✕</button>
+<div class="phead"><div id="big"></div><h2 id="pname"></h2><p id="puser"></p><p id="pbio"></p><p id="pmail"></p><p id="pstats"></p></div>
+<div class="pbody"><button id="edit" class="main">Edit profile</button>
+<button id="pic">Change photo</button><div id="picbox" hidden><p id="pichint" role="status"></p>
+<label class="main up">Upload my photo<input id="picfile" type="file" accept="image/jpeg,image/png,image/webp" hidden></label>
+<div id="presets"></div><button id="picoff">Remove photo</button></div>
+<h3>Streak</h3><div class="grid" id="pnums"></div>
+<h3>Reading goals</h3><div class="grid" id="rings"></div>
+<label>Daily goal <select id="goal"><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option></select></label>
+<h3>Last 5 weeks</h3><div id="cal"></div>
+<h3>Badges</h3><div class="grid" id="badges"></div>
+<h3>Leaderboard</h3><label>Show my name and reading time <input type="checkbox" id="join"></label>
+<label>Period <select id="period"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="0">All time</option></select></label><div id="board" aria-live="polite"></div>
+<h3>My private notes</h3><button id="allnotes">Open my notes</button>
+<h3>My books</h3><div id="mybooks"></div>
+<h3>Bookmarks on this device</h3><div id="mymarks"></div>
+<h3>Two-step login</h3><p id="tstat" role="status"></p><button id="tbtn" hidden></button>
+<form id="tset" hidden><img id="qr" alt="QR code for your authenticator app" width="200" height="200" style="margin:auto;background:#fff;padding:8px"><small id="secret" style="overflow-wrap:anywhere"></small><input id="tcode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="6-digit code"><button class="main">Confirm</button></form>
+<h3>Settings</h3><label>Reading theme <select id="theme"><option value="">Light</option><option value="sepia">Sepia</option><option value="dark">Dark</option></select></label><a id="admin" href="admin.html" hidden>Open admin page</a><button id="out">Log out</button></div></dialog><dialog id="notes"><h2 id="ntitle"></h2><p id="nhint" role="status"></p>
+<form id="lock"><input id="np" type="password" minlength="8" required placeholder="Notes passphrase" autocomplete="off"><input id="np2" type="password" placeholder="Type it again" autocomplete="off"><button class="main">Unlock</button></form>
+<div id="open"><textarea id="ntext" maxlength="4000" rows="5" placeholder="Write your reflection"></textarea><button id="nsave" class="main">Save note</button><div id="nlist"></div></div>
+<button id="nx">Close</button></dialog><dialog id="mfa"><h2>Two-step login</h2><p id="mhint" role="status">Enter the 6-digit code from your authenticator app.</p>
+<form id="mf"><input id="mcode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="6-digit code"><button class="main">Verify</button></form><button id="mout">Log out</button></dialog><dialog id="quiz"><h2 id="qtitle"></h2><p id="qhint" role="status"></p><form id="qf" style="text-align:left"></form><button id="qx">Close</button></dialog><main>
 <header><img src="data:image/webp;base64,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" alt=""><h1>Way of Light</h1><button id="av" aria-label="Your profile" hidden></button></header>
 <p id="msg" role="status"></p>
 <form id="auth" hidden><input id="email" type="email" placeholder="Email" required><input id="pass" type="password" placeholder="Password (8 or more characters)" minlength="8" required><button class="main" value="in">Log in</button><button value="up">Create account</button></form>
@@ -104,7 +148,7 @@ dialog::backdrop{background:#031b16bb;backdrop-filter:blur(4px)}dialog[open]{dis
 <div class="row" id="top"><button id="back">← Library</button><span class="grow"></span><button id="say">Listen</button>
 <details id="menu"><summary aria-label="More options">⋮</summary><div>
 <label>Reading speed <select id="rate" aria-label="Reading speed"><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></label><button id="mark">☆ Bookmark</button><select id="marks" aria-label="Bookmarks"></select><button id="fs">Full screen</button></div></details></div>
-<div id="host"></div><input id="seek" type="range" min="1" value="1" aria-label="Go to page"><div id="tools"><button id="lt" aria-label="Turn left">‹</button><span id="num"></span><button id="rt" aria-label="Turn right">›</button><i></i><button id="zout" aria-label="Zoom out">−</button><span id="zv">100%</span><button id="zin" aria-label="Zoom in">+</button></div><button id="exit" aria-label="Exit full screen">✕</button>
+<div id="host"></div><input id="seek" type="range" min="1" value="1" aria-label="Go to page"><div id="tools"><button id="qb" hidden>Quiz</button><button id="nb" aria-label="Notes for this page">✎</button><button id="lt" aria-label="Turn left">‹</button><span id="num"></span><button id="rt" aria-label="Turn right">›</button><i></i><button id="zout" aria-label="Zoom out">−</button><span id="zv">100%</span><button id="zin" aria-label="Zoom in">+</button></div><button id="exit" aria-label="Exit full screen">✕</button>
 </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -118,9 +162,10 @@ for(const l of LANGS)$("lang").add(new Option(l));
 let books=[],book,pdf,page=1,user,audio;
 const say=t=>$("msg").textContent=t||"";
 const check=r=>{if(r.error){say(r.error.message);throw r.error}return r.data};
-function view(v){if(v!=="reader"){document.body.classList.remove("full");if(document.fullscreenElement)document.exitFullscreen()}stopRead();for(const x of ["auth","lib","reader"])$(x).hidden=x!==v;$("av").hidden=v==="auth";if(v==="auth"){$("profile").close();$("setup").close()}}
+function view(v){if(v!=="reader"){document.body.classList.remove("full");if(document.fullscreenElement)document.exitFullscreen()}stopRead();for(const x of ["auth","lib","reader"])$(x).hidden=x!==v;$("av").hidden=v==="auth";if(v==="auth"){$("profile").close();$("setup").close();$("notes").close();$("mfa").close();$("quiz").close();nkey=null;quizFor=null}}
 function button(box,text,fn,cls){const b=document.createElement("button");b.textContent=text;b.className=cls||"";b.onclick=fn;box.append(b)}
 async function load(){
+ if(!await passCode())return;
  loadWords();view("lib");showMe();loadProfile();
  if(Date.now()-(store("wol-covers-at")||0)>36e5){store("wol-covers",{});store("wol-covers-at",Date.now())}
  const covers=store("wol-covers")||{};books=(store("wol-books")||[]).map(b=>({...b,cover:covers[b.id]}));
@@ -278,7 +323,7 @@ function marks(){const m=store(mkey())||[],box=$("marks");box.textContent="";box
 function toggleMark(){const m=store(mkey())||[];store(mkey(),m.includes(page)?m.filter(p=>p!==page):[...m,page].sort((a,b)=>a-b));marks();navigator.vibrate?.(30)}
 async function jump(p){if(turn||!p)return;page=Math.max(1,Math.min(pdf.numPages,p));view_=viewOf(page);stopRead();await show();mark()}
 async function mark(){
- store("wol-last",{id:book.id,page});$("seek").max=pdf.numPages;$("seek").value=page;$("seek").dir=book.dir;marks();
+ store("wol-last",{id:book.id,page});$("seek").max=pdf.numPages;$("seek").value=page;$("seek").dir=book.dir;marks();quizCheck();
  $("num").textContent=page+" / "+pdf.numPages;
  clearTimeout(saveT);pending={user_id:user.id,book_id:book.id,page};saveT=setTimeout(saveNow,2500)}
 let saveT,pending,savedDay;
@@ -439,16 +484,188 @@ $("say").onclick=async()=>{
  say(missing.size?"No voice on this device for: "+[...missing].join(", ")+". Install it, or try Microsoft Edge on a computer.":"");
  if(last){last.onend=idle;$("say").textContent="Stop"}};
 
-$("back").onclick=async()=>{view("lib");await saveNow();streak()};
-onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d&&!$("reader").hidden)go(book.dir==="rtl"?-d:d)};
+$("back").onclick=async()=>{view("lib");await saveNow();await syncTime();streak()};
+onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d&&!$("reader").hidden&&!$("notes").open&&!$("profile").open)go(book.dir==="rtl"?-d:d)};
 $("find").oninput=$("lang").onchange=draw;
 $("theme").onchange=e=>{document.body.dataset.t=e.target.value;try{localStorage.setItem("wol-theme",e.target.value)}catch(x){}};
 try{$("theme").value=document.body.dataset.t=localStorage.getItem("wol-theme")||""}catch(x){}
 const myName=()=>me?.name||user?.email?.split("@")[0]||"Reader";
-function showMe(){const n=myName(),first=[...n][0].toUpperCase();$("av").textContent=$("big").textContent=first;$("pname").textContent=n;$("pmail").textContent=user?.email||"";$("puser").textContent=me?"@"+me.username:"";$("pbio").textContent=me?.bio||""}
-function openProfile(){if(!user||!$("av")||$("av").hidden)return;showMe();$("pstats").textContent=($("streak").textContent.includes("streak")?$("streak").textContent+" · ":"")+books.length+" books in the library";$("profile").showModal()}
+function showMe(){const n=myName(),first=[...n][0].toUpperCase();$("av").textContent=$("big").textContent=first;$("pname").textContent=n;$("pmail").textContent=user?.email||"";$("pstats").textContent=[me?.language&&"Reads in "+me.language,user?.created_at&&"Member since "+new Date(user.created_at).toLocaleDateString("en-GB",{month:"long",year:"numeric"})].filter(Boolean).join(", ");$("puser").textContent=me?"@"+me.username:"";for(const id of ["av","big"]){const src=picSrc(me?.avatar);if(src){$(id).textContent="";$(id).append(Object.assign(new Image(),{src,alt:""}))}}$("pbio").textContent=me?.bio||""}
+const dayKey=d=>d.toLocaleDateString("en-CA"),timeKey=()=>"wol-time-"+user.id;
+function el(box,tag,text,cls){const e=document.createElement(tag);e.textContent=text;e.className=cls||"";box.append(e);return e}
+async function openProfile(){
+ if(!user||$("av").hidden)return;showMe();$("profile").showModal();$("profile").scrollTop=0;
+ $("goal").value=me?.goal_minutes||store("wol-goal-"+user.id)||10;
+ const mine=()=>db.from("reading_days");
+ let [d,p]=await Promise.all([mine().select("day,seconds").eq("user_id",user.id),db.from("progress").select("book_id,page").eq("user_id",user.id)]);
+ if(d.error)d=await mine().select("day").eq("user_id",user.id);
+ const time={...store(timeKey())};
+ for(const x of d.data||[])time[x.day]=Math.max(time[x.day]||0,x.seconds||0);
+ stats={days:new Set((d.data||[]).map(x=>x.day)),time,failed:!!d.error};const x=await db.from("quiz_results").select("score").eq("user_id",user.id);stats.xp=x.error?null:x.data.reduce((a,r)=>a+r.score*10,0);drawStats();$("join").checked=!!me?.show_on_board;drawBoard();drawMfa();
+ const box=$("mybooks"),mb=$("mymarks");box.textContent=mb.textContent="";
+ for(const r of p.data||[]){const b=books.find(x=>x.id===r.book_id);if(b)el(box,"button",b.title+", page "+r.page).onclick=()=>goTo(b,r.page)}
+ for(const b of books)for(const n of store("wol-marks-"+b.id)||[])el(mb,"button","★ "+b.title+", page "+n).onclick=()=>goTo(b,n);
+ if(p.error)box.textContent="Could not load your books. Close your profile and open it again.";
+ else if(!box.children.length)box.textContent="Open a book and it will appear here.";
+ if(!mb.children.length)mb.textContent="Tap ☆ Bookmark while reading to save a page."}
+let stats,nkey=null,nctx=null,passed;
+async function passCode(){
+ const a=await db.auth.mfa.getAuthenticatorAssuranceLevel();
+ if(a.error){say("Could not check two-step login. Reload the page.");return false}
+ if(!(a.data.nextLevel==="aal2"&&a.data.currentLevel!=="aal2"))return true;
+ $("mcode").value="";$("mfa").showModal();return new Promise(r=>passed=r)}
+$("mf").onsubmit=async e=>{e.preventDefault();$("mhint").textContent="Checking…";
+ const l=await db.auth.mfa.listFactors(),f=l.data?.totp[0],r=f&&await db.auth.mfa.challengeAndVerify({factorId:f.id,code:$("mcode").value});
+ if(!r||r.error)return $("mhint").textContent="That code did not work. Enter the newest code.";
+ const done=passed;passed=null;$("mfa").close();done(true)};
+$("mfa").addEventListener("cancel",e=>e.preventDefault());$("mfa").onclose=()=>{if(passed&&user&&!$("mfa").open)$("mfa").showModal()};
+$("mout").onclick=()=>$("out").click();
+function picSrc(v){
+ if(/^preset:([1-9]|[1-3][0-9]|40)$/.test(v||""))return "avatars/"+v.slice(7)+".jpeg";
+ return /^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+\/]+={0,2}$/.test(v||"")?v:""}
+async function savePic(avatar){
+ const hint=$("pichint");hint.textContent="Saving…";
+ const r=await db.from("profiles").update({avatar}).eq("id",user.id).select("id");
+ if(r.error||!r.data.length)return hint.textContent="Could not save the photo. Create your profile first, then try again.";
+ me.avatar=avatar;showMe();hint.textContent=avatar?"Photo saved.":"Photo removed.";drawBoard()}
+$("pic").onclick=()=>{$("picbox").hidden=!$("picbox").hidden;$("pichint").textContent="";
+ if(!$("presets").children.length)for(let i=1;i<=40;i++){const b=el($("presets"),"button","");b.setAttribute("aria-label","Avatar "+i);b.append(Object.assign(new Image(),{src:"avatars/"+i+".jpeg",alt:"",loading:"lazy"}));b.onclick=()=>savePic("preset:"+i)}};
+$("picoff").onclick=()=>savePic(null);
+$("picfile").onchange=async()=>{
+ const f=$("picfile").files[0],hint=$("pichint");$("picfile").value="";if(!f)return;
+ if(f.size>5*1024*1024)return hint.textContent="That picture is over 5 MB. Choose a smaller one.";
+ const h=new Uint8Array(await f.slice(0,12).arrayBuffer()),txt=String.fromCharCode(...h);
+ const real=(h[0]===255&&h[1]===216&&h[2]===255)||(h[0]===137&&txt.slice(1,4)==="PNG")||(txt.startsWith("RIFF")&&txt.slice(8)==="WEBP");
+ if(!real)return hint.textContent="Only JPG, PNG or WebP pictures can be uploaded.";
+ let img;try{img=await createImageBitmap(f)}catch(x){return hint.textContent="That file is not a readable picture."}
+ const c=document.createElement("canvas"),g=c.getContext("2d"),side=Math.min(img.width,img.height);c.width=c.height=200;
+ g.fillStyle="#fff";g.fillRect(0,0,200,200);g.drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,200,200);img.close();
+ savePic(c.toDataURL("image/jpeg",.85))};
+let factor,quizFor=null,quizList=[],quizNow=null;
+async function quizCheck(){
+ $("qb").hidden=true;const id=book.id;
+ if(quizFor!==id){quizFor=id;quizList=[];
+  const [a,b]=await Promise.all([db.from("quizzes").select().eq("book_id",id).order("page"),db.from("quiz_results").select("quiz_id").eq("user_id",user.id)]);
+  if(a.error||b.error){quizFor=null;return}
+  const done=new Set(b.data.map(x=>x.quiz_id));if(book.id===id)quizList=a.data.filter(q=>!done.has(q.id))}
+ quizNow=quizList.find(q=>page+(spread?1:0)>=q.page);$("qb").hidden=!quizNow}
+$("qb").onclick=()=>{const q=quizNow,f=$("qf");$("qtitle").textContent=q.title;$("qhint").textContent="3 questions, 10 XP each. Only your first try counts.";f.textContent="";
+ q.questions.forEach((x,i)=>{const set=el(f,"fieldset","");el(set,"legend",x.q);x.options.forEach((o,j)=>{const l=el(set,"div",""),r=el(l,"label",""),c=el(r,"input","");c.type="radio";c.name="q"+i;c.value=j;c.required=true;r.append(" "+o)})});
+ el(f,"button","Check answers","main");f.dataset.id=q.id;$("quiz").showModal()};
+$("qf").onsubmit=async e=>{e.preventDefault();const f=$("qf"),id=f.dataset.id,picks=[0,1,2].map(i=>+f.elements["q"+i].value),btn=f.querySelector("button");btn.disabled=true;
+ const r=await db.rpc("submit_quiz",{qid:id,picks});
+ if(r.error){btn.disabled=false;return $("qhint").textContent="Could not check your answers. Try again."}
+ $("qhint").textContent="You scored "+r.data.score+" of 3 and earned "+r.data.score*10+" XP.";
+ f.querySelectorAll("fieldset").forEach((set,i)=>{el(set,"strong","Correct answer: "+quizList.find(q=>q.id===id).questions[i].options[r.data.answers[i]]);set.disabled=true});
+ btn.remove();quizList=quizList.filter(q=>q.id!==id);$("qb").hidden=true};
+$("qx").onclick=()=>$("quiz").close();
+async function drawMfa(){
+ $("tset").hidden=true;$("tbtn").hidden=true;
+ const r=await db.auth.mfa.listFactors();if(r.error)return $("tstat").textContent="Could not load two-step login.";
+ factor=r.data.totp[0];$("tstat").textContent=factor?"On. You need a code from your app when you log in.":"Off. Add a code from an authenticator app to protect your account.";
+ $("tbtn").textContent=factor?"Turn off two-step login":"Turn on two-step login";$("tbtn").hidden=false}
+$("tbtn").onclick=async()=>{
+ if(factor){if(!confirm("Turn off two-step login? An admin account loses admin access without it."))return;
+  const r=await db.auth.mfa.unenroll({factorId:factor.id});if(r.error)return $("tstat").textContent=r.error.message;
+  await db.auth.refreshSession();return drawMfa()}
+ const l=await db.auth.mfa.listFactors();for(const f of l.data?.all||[])if(f.status==="unverified")await db.auth.mfa.unenroll({factorId:f.id});
+ const r=await db.auth.mfa.enroll({factorType:"totp"});if(r.error)return $("tstat").textContent=r.error.message;
+ factor=null;$("tset").dataset.id=r.data.id;$("qr").src=r.data.totp.qr_code;$("secret").textContent="Or type this key into the app: "+r.data.totp.secret;
+ $("tcode").value="";$("tbtn").hidden=true;$("tset").hidden=false;$("tstat").textContent="Scan the code, then enter the 6 digits your app shows."};
+$("tset").onsubmit=async e=>{e.preventDefault();
+ const r=await db.auth.mfa.challengeAndVerify({factorId:$("tset").dataset.id,code:$("tcode").value});
+ if(r.error)return $("tstat").textContent="That code did not work. Enter the newest code.";
+ $("qr").removeAttribute("src");$("secret").textContent="";drawMfa()};
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))),unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),utf=t=>new TextEncoder().encode(t);
+async function derive(pass,salt){const base=await crypto.subtle.importKey("raw",utf(pass),"PBKDF2",false,["deriveKey"]);
+ return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:600000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function seal(key,text,tag){const iv=crypto.getRandomValues(new Uint8Array(12));
+ return {iv:b64(iv),data:b64(await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:utf(tag)},key,utf(text)))}}
+async function unseal(key,row,tag){return new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(row.iv),additionalData:utf(tag)},key,unb64(row.data)))}
+async function openNotes(ctx){
+ nctx=ctx;$("ntitle").textContent=ctx?"Notes: page "+ctx.page:"My private notes";$("ntext").value=$("np").value=$("np2").value="";$("nlist").textContent="";
+ $("lock").hidden=$("open").hidden=true;$("nhint").textContent="Loading…";$("notes").showModal();
+ if(nkey?.uid===user.id)return showNotes();
+ const r=await db.from("note_keys").select().eq("user_id",user.id).maybeSingle();
+ if(r.error)return $("nhint").textContent="Notes are not available right now.";
+ nctx={...ctx,saved:r.data,page:ctx?.page,book:ctx?.book};$("lock").hidden=false;$("np2").hidden=!!r.data;
+ $("nhint").textContent=r.data?"Enter your notes passphrase.":"Create a passphrase of 8 or more characters. If you forget it, your notes cannot be recovered."}
+$("lock").onsubmit=async e=>{e.preventDefault();const saved=nctx.saved,pass=$("np").value,uid=user.id;
+ if(!saved&&pass!==$("np2").value)return $("nhint").textContent="The two passphrases do not match.";
+ $("nhint").textContent="Unlocking…";
+ const salt=saved?unb64(saved.salt):crypto.getRandomValues(new Uint8Array(16)),key=await derive(pass,salt);
+ if(saved){try{await unseal(key,saved,uid)}catch(x){return $("nhint").textContent="Wrong passphrase. Try again."}}
+ else{const r=await db.from("note_keys").insert({user_id:uid,salt:b64(salt),...await seal(key,"ok",uid)});if(r.error)return $("nhint").textContent="Could not set the passphrase. Close and try again."}
+ nkey={uid,key};$("np").value=$("np2").value="";showNotes()};
+async function showNotes(){
+ const ctx=nctx,here=!!ctx?.book,box=$("nlist");$("lock").hidden=true;$("open").hidden=false;$("ntext").hidden=$("nsave").hidden=!here;
+ let q=db.from("notes").select().order("created_at",{ascending:false});if(here)q=q.eq("book_id",ctx.book.id);
+ const r=await q;if(ctx!==nctx)return;box.textContent="";
+ if(r.error)return $("nhint").textContent="Could not load your notes. Close and try again.";
+ $("nhint").textContent=r.data.length?"":here?"No notes in this book yet.":"No notes yet. Tap ✎ while reading to write one.";
+ for(const n of r.data){let text;try{text=await unseal(nkey.key,n,n.book_id+"|"+n.page)}catch(x){text="This note could not be unlocked."}
+  if(ctx!==nctx||!nkey)return;
+  const b=books.find(x=>x.id===n.book_id),e=el(box,"div","","note");el(e,"strong",(b?b.title:"Book")+", page "+n.page);el(e,"div",text);
+  if(b&&!here)el(e,"button","Open page").onclick=()=>{$("notes").close();goTo(b,n.page)};
+  el(e,"button","Delete").onclick=async()=>{if(!confirm("Delete this note?"))return;const d=await db.from("notes").delete().eq("id",n.id);d.error?$("nhint").textContent="Could not delete. Try again.":showNotes()}}}
+$("nsave").onclick=async()=>{const text=$("ntext").value.trim(),{book:b,page:n}=nctx;if(!text||!nkey)return;$("nsave").disabled=true;
+ const r=await db.from("notes").insert({book_id:b.id,page:n,...await seal(nkey.key,text,b.id+"|"+n)});$("nsave").disabled=false;
+ if(r.error)return $("nhint").textContent="Could not save. Your text is still here, try again.";
+ $("ntext").value="";showNotes()};
+$("nb").onclick=()=>openNotes({book,page});$("allnotes").onclick=()=>openNotes(null);
+$("nx").onclick=()=>$("notes").close();$("notes").onclose=()=>{$("nlist").textContent="";$("ntext").value=""};
+async function drawBoard(){
+ const box=$("board"),n=+$("period").value,d=new Date();d.setDate(d.getDate()-n+1);box.textContent="Loading…";
+ await syncTime();
+ const r=await db.rpc("leaderboard",{since:n?dayKey(d):"2000-01-01"});
+ if(n!==+$("period").value)return;box.textContent="";
+ if(r.error)return box.textContent="The leaderboard is not available right now.";
+ if(!r.data.length)return box.textContent="No readers here yet. Tick the box above to be the first.";
+ r.data.forEach((x,i)=>{const row=el(box,"div",(i+1)+". "+x.name+" (@"+x.username+"): "+x.minutes+" min, "+x.days+(x.days===1?" day":" days"),"rank"+(x.is_me?" mine":"")),src=picSrc(x.avatar);if(src)row.prepend(Object.assign(new Image(),{src,alt:""}))})}
+$("period").onchange=drawBoard;
+$("join").onchange=async()=>{const on=$("join").checked,r=await db.from("profiles").update({show_on_board:on}).eq("id",user.id).select("id");
+ if(r.error||!r.data.length){$("join").checked=!on;$("board").textContent="Could not save your choice. Create your profile first, then try again.";return}
+ me.show_on_board=on;drawBoard()};
+function drawStats(){
+ if(!stats)return;const {days,time,failed}=stats,goal=+$("goal").value,today=new Date();
+ let d=new Date(),now=0,best=0,run_=0,prev=0;
+ if(!days.has(dayKey(d)))d.setDate(d.getDate()-1);
+ while(days.has(dayKey(d))){now++;d.setDate(d.getDate()-1)}
+ let ramadan=0;const hijri=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{month:"numeric",timeZone:"UTC"});
+ for(const k of [...days].sort()){const t=Date.parse(k);run_=t-prev===864e5?run_+1:1;prev=t;best=Math.max(best,run_);if(parseInt(hijri.format(t))===9)ramadan++}
+ const tile=(box,big,text,cls)=>{const e=el(box,"div","","tile "+(cls||""));el(e,"b",big);el(e,"span",text);return e};
+ let box=$("pnums");box.textContent="";
+ if(failed)box.textContent="Could not load your streak. Check your connection.";
+ else{tile(box,now,"day streak");tile(box,best,"longest streak");tile(box,days.size,"days read");if(stats.xp!=null)tile(box,stats.xp,"quiz XP")}
+ let week=0;const w=new Date();for(let i=0;i<7;i++){week+=time[dayKey(w)]||0;w.setDate(w.getDate()-1)}
+ box=$("rings");box.textContent="";
+ for(const [sec,target,label] of [[time[dayKey(today)]||0,goal,"today"],[week,goal*7,"last 7 days"]]){
+  const min=Math.floor(sec/60),e=el(box,"div","","tile"),r=el(e,"div",Math.min(100,Math.round(min/target*100))+"%","ring2");
+  r.style.setProperty("--p",Math.min(100,min/target*100));el(e,"span",min+" of "+target+" min "+label)}
+ box=$("cal");box.textContent="";
+ const c=new Date();c.setDate(c.getDate()-c.getDay()-28);
+ for(const n of "SMTWTFS")el(box,"b",n).style.textAlign="center";
+ for(let i=0;i<35;i++){const k=dayKey(c),e=el(box,"span",c.getDate(),days.has(k)?"on":"");e.title=k+(days.has(k)?", read":"");if(c>today)e.style.opacity=.3;c.setDate(c.getDate()+1)}
+ box=$("badges");box.textContent="";
+ for(const [name,have,need,what] of [["First Step",days.size,1,"day read"],["Seeker of Knowledge",days.size,7,"days read"],["Steady Week",best,7,"days in a row"],["Consistent Scholar",days.size,30,"days read"],["Ramadan Reader",ramadan,10,"Ramadan days"]])
+  tile(box,have>=need?"🏅":"🔒",name+": "+Math.min(have,need)+"/"+need+" "+what,have>=need?"":"off")}
+$("goal").onchange=async()=>{const g=+$("goal").value;store("wol-goal-"+user.id,g);drawStats();
+ if(me){const r=await db.from("profiles").update({goal_minutes:g}).eq("id",user.id);if(!r.error)me.goal_minutes=g}};
+async function goTo(b,n){$("profile").close();await saveNow();view("lib");await open_(b);if(!$("reader").hidden)await jump(n)}
+let lastTouch=Date.now();
+for(const t of ["pointerdown","keydown","scroll","pointermove"])addEventListener(t,()=>lastTouch=Date.now(),{passive:true,capture:true});
+setInterval(()=>{if(!user||$("reader").hidden||$("profile").open)return;
+ if(!reading&&(document.hidden||Date.now()-lastTouch>18e4))return;
+ const t=store(timeKey())||{},k=dayKey(new Date());t[k]=(t[k]||0)+15;store(timeKey(),t)},15000);
+async function syncTime(){
+ if(!user)return;const day=dayKey(new Date()),sec=store(timeKey())?.[day];if(!sec)return;
+ const row={user_id:user.id,day};
+ await db.from("reading_days").upsert(row,{ignoreDuplicates:true});
+ await db.from("reading_days").update({seconds:sec}).match(row).lt("seconds",sec)}
+setInterval(()=>{if(!$("reader").hidden)syncTime()},60000);
+addEventListener("visibilitychange",()=>{if(document.hidden)syncTime()});
 for(const e of [$("av"),document.querySelector("header h1"),document.querySelector("header img")]){e.onclick=openProfile;e.style.cursor="pointer"}
-$("px").onclick=()=>$("profile").close();$("profile").onclick=e=>{if(e.target===$("profile"))$("profile").close()};
+$("px").onclick=()=>$("profile").close();
 let me=null,uT;
 for(const l of LANGS)$("plang").add(new Option(l));$("plang").value="English";
 async function loadProfile(){
@@ -468,7 +685,7 @@ $("sf").onsubmit=async e=>{e.preventDefault();
  if(!row.name)return $("uhint").textContent="Enter your name.";
  const r=await db.from("profiles").upsert(row);
  if(r.error)return $("uhint").textContent=r.error.code==="23505"?"✗ That username is taken. Try another.":r.error.message;
- me=row;showMe();$("setup").close()};
+ me={...me,...row};showMe();$("setup").close()};
 $("auth").onsubmit=async e=>{e.preventDefault();say("Please wait…");const c={email:$("email").value,password:$("pass").value};
  if(e.submitter.value==="up"){const d=check(await db.auth.signUp({...c,options:{emailRedirectTo:location.href.split("#")[0]}}));if(!d.session)say("Check your email to confirm your account.")}
  else check(await db.auth.signInWithPassword(c))};
