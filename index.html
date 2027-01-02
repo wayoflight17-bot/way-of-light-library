@@ -680,7 +680,7 @@ $("tbtn").onclick=async()=>{
  $("tcode").value="";$("tbtn").hidden=true;$("tset").hidden=false;$("tstat").textContent="Scan the code, then enter the 6 digits your app shows."};
 $("tset").onsubmit=async e=>{e.preventDefault();
  const r=await db.auth.mfa.challengeAndVerify({factorId:$("tset").dataset.id,code:$("tcode").value});
- if(r.error)return $("tstat").textContent="That code did not work. Enter the newest code.";
+ if(r.error)return $("tstat").textContent="That code did not work ("+r.error.message+"). Delete old entries in your app and check your phone’s time.";
  $("qr").removeAttribute("src");$("secret").textContent="";drawMfa()};
 const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))),unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),utf=t=>new TextEncoder().encode(t);
 async function derive(pass,salt){const base=await crypto.subtle.importKey("raw",utf(pass),"PBKDF2",false,["deriveKey"]);
