@@ -76,42 +76,45 @@ header{background:#0D4A3Eee;backdrop-filter:blur(12px);border-radius:0 0 18px 18
 #av{width:44px;height:44px;border-radius:50%;padding:0;background:#C5A059;color:#052a22;border:2px solid #F1D794;font:700 1.2rem Georgia,serif}
 dialog{width:min(360px,92vw);border:1px solid #C5A059;border-radius:24px;padding:0 22px 22px;background:var(--card);color:var(--fg);text-align:center;box-shadow:0 30px 70px #0008}
 dialog::backdrop{background:#031b16bb;backdrop-filter:blur(4px)}dialog[open]{display:grid;gap:12px;animation:rise .35s}
-#profile::before{content:"";display:block;height:90px;margin:0 -22px -58px;background:linear-gradient(120deg,#052a22,#146b58)}
 #big{width:88px;height:88px;margin:auto;position:relative;border-radius:50%;display:grid;place-items:center;background:#C5A059;color:#052a22;border:4px solid var(--card);font:700 2.4rem Georgia,serif}
-#profile h2,#profile p{margin:0;overflow-wrap:anywhere}#pmail{opacity:.7}#profile form{padding:0;border:0;background:none;margin:0}#profile label{display:flex;justify-content:space-between;align-items:center}
-#px{position:absolute;right:10px;top:10px;padding:4px 11px}#profile #admin{color:var(--fg);font-weight:700}#out{color:#b3261e}
 #setup{padding-top:20px}#setup form{padding:0;border:0;background:none;margin:0;text-align:left}#setup label{display:grid;gap:4px;font-weight:600}#puser{font-weight:700;color:#9a7a34}
-#profile{width:100%;max-width:none;height:100%;height:100dvh;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:var(--bg);overflow-y:auto}
-#profile[open]{display:block}#profile::before{display:none}
-.phead{background:linear-gradient(135deg,#052a22,#146b58);color:#fff;border-bottom:4px solid var(--go);padding:calc(48px + env(safe-area-inset-top,0px)) 16px 22px;display:grid;gap:4px;justify-items:center}
-#profile .phead #big{border-color:#F1D794;margin:0 0 6px}#profile .phead #puser{color:#F1D794}
-#px{position:fixed;z-index:3;top:calc(10px + env(safe-area-inset-top,0px));right:12px}
-.pbody{max-width:640px;margin:auto;padding:4px 16px 48px;display:grid;gap:10px;text-align:left}
-.pbody h3{font:700 1.15rem Georgia,serif;margin:18px 0 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
-.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
-.tile b{display:block;font:700 1.7rem Georgia,serif}.tile.off{opacity:.5}
-.ring2{width:96px;height:96px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(var(--card) 60%,transparent 61%),conic-gradient(var(--go) calc(var(--p)*1%),var(--line) 0);font-weight:700}
-#cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}#cal span{text-align:center;border-radius:6px;padding:5px 0;font-size:.8rem;border:1px solid var(--line)}#cal .on{background:var(--em);color:#fff;border-color:var(--go)}
-.pbody>div>button{display:block;width:100%;text-align:left;margin:6px 0;border-radius:12px}
-.pbody label{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .rank{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0;overflow-wrap:anywhere}.rank.mine{border:2px solid var(--go);font-weight:700}
 #notes{max-height:90dvh;overflow-y:auto;padding-top:16px}#lock,#open{display:grid;gap:8px;padding:0;border:0;background:none}
 #ntext{font:inherit;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--fg);resize:vertical;width:100%}
 .note{text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:12px;padding:10px;margin:6px 0}
 #quiz{max-height:90dvh;overflow-y:auto;padding-top:16px}#quiz fieldset{border:1px solid var(--line);border-radius:12px;display:grid;gap:6px}
-#av,#big{overflow:hidden}#av img,#big img{width:100%;height:100%;object-fit:cover;border-radius:50%}
-#presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;max-height:260px;overflow-y:auto;margin:10px 0;padding:3px}
-#presets button{padding:0;border-radius:50%;aspect-ratio:1;overflow:hidden}#presets img{width:100%;height:100%;object-fit:cover}
-body:has(#profile[open]){overflow:hidden}
-#profile label.up{justify-content:center;padding:10px;border-radius:99px;cursor:pointer}#picbox button{margin:4px 0}
 .rank img{width:32px;height:32px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px}
-#gear{position:fixed;z-index:3;top:calc(10px + env(safe-area-inset-top,0px));right:64px;display:flex;padding:9px}
-#profile.set .phead,#profile.set #gear{display:none}#pset{padding-top:calc(60px + env(safe-area-inset-top,0px))}#pset h2{margin:0}
-#cjoin,#cnew{padding:0;border:0;background:none;gap:8px}
-#fform{padding:0;border:0;background:none;gap:8px}#ftabs .on{background:var(--em);color:#fff}
 .person{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;margin:6px 0}
 .person img{width:40px;height:40px;border-radius:50%;object-fit:cover}.person .who{flex:1;min-width:120px;text-align:left;border:0;background:none;overflow-wrap:anywhere}
+
+#av,#big{overflow:hidden}#av img,#big img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+body:has(#profile[open]){overflow:hidden}
+#profile{width:100%;max-width:none;height:100%;height:100dvh;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:var(--bg);overflow-y:auto;text-align:center}
+#profile[open]{display:block}#profile::before{display:none}#profile p{margin:0;overflow-wrap:anywhere}#profile p:empty{display:none}
+#px,#gear{position:fixed;z-index:5;top:calc(10px + env(safe-area-inset-top,0px));right:12px;width:42px;height:42px;padding:0;display:grid;place-items:center}#gear{right:62px}
+.phead{background:radial-gradient(ellipse at 50% 0,#1a7a62,#0a4236 60%,#052a22);color:#fff;padding:calc(40px + env(safe-area-inset-top,0px)) 16px 28px;border-radius:0 0 50% 50%/0 0 36px 36px;border-bottom:3px solid var(--go);display:grid;justify-items:center;gap:3px}
+#profile #big{width:112px;height:112px;margin:0 0 10px;border:3px solid #F1D794;box-shadow:0 0 0 5px #052a22,0 0 0 6px #C5A059}
+#profile h2{font:700 1.6rem Georgia,serif;margin:0}#puser{color:#F1D794;font-weight:700}#pbio{max-width:420px}#pmail,#pstats{font-size:.85rem;opacity:.75}
+#counts{display:flex;gap:8px;margin-top:14px;width:100%;max-width:420px}#counts .tile{flex:1;min-width:0;background:#ffffff14;border:1px solid #f1d79455;color:#fff;padding:8px 2px}#counts b{font-size:1.3rem}#counts span{font-size:.78rem}
+.pbody{max-width:620px;margin:auto;padding:16px 14px 56px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;text-align:left}
+#pset,#pfr{padding-top:calc(62px + env(safe-area-inset-top,0px))}.back{justify-self:start}
+#profile.set .phead,#profile.set #gear{display:none}
+#ptabs{position:sticky;top:0;z-index:4;display:flex;gap:4px;padding:8px 0;background:var(--bg)}#ptabs button{flex:1;padding:10px 4px}#ptabs .on,#ftabs .on{background:var(--em);color:#fff;border-color:var(--go)}
+.tabp{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;box-shadow:0 6px 18px #0d4a3e12}
+.pc h3{margin:0;font:700 1.05rem Georgia,serif;color:#9a7a34}
+#profile label{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}#profile label+label{border-top:1px solid var(--line);padding-top:8px}
+#profile input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--em)}
+#profile label.up{justify-content:center;border-radius:99px;cursor:pointer}#picbox{display:grid;gap:8px}
+#profile form{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:0;margin:0;border:0;background:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.tile{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 6px;text-align:center}.tile b{display:block;font:700 1.7rem Georgia,serif}.tile span{font-size:.85rem}.tile.off{opacity:.45}
+.ring2{width:104px;height:104px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:radial-gradient(var(--bg) 60%,transparent 61%),conic-gradient(var(--go) calc(var(--p)*1%),var(--line) 0)}
+#cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}#cal span{aspect-ratio:1;display:grid;place-items:center;max-height:44px;border-radius:10px;border:1px solid var(--line);font-size:.8rem}#cal .on{background:var(--em);color:#fff;border-color:var(--go)}
+#mybooks button,#mymarks button{display:block;width:100%;text-align:left;border-radius:12px;margin:5px 0}
+#presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:8px;max-height:240px;overflow-y:auto;padding:3px}#presets button{padding:0;border-radius:50%;aspect-ratio:1;overflow:hidden}#presets img{width:100%;height:100%;object-fit:cover}
+#qr{margin:auto;background:#fff;padding:8px;border-radius:12px}#secret{overflow-wrap:anywhere}#ftabs{flex-wrap:nowrap;overflow-x:auto;margin:0}#ftabs button{flex:1;padding:9px 8px}
+#admin{color:var(--fg);font-weight:700;text-align:center}.danger{border-color:#b3261e66}#delme,#out{color:#b3261e}
 </style></head><body><div id="loading" hidden><div class="ring"></div><img id="lcover" alt=""><strong id="lname"></strong><span id="pct"></span></div><dialog id="setup"><h2 id="stitle">Create your profile</h2><form id="sf">
 <label>Username<input id="uname" required minlength="3" maxlength="20" pattern="[a-z0-9._]+" autocapitalize="none" autocomplete="off" placeholder="e.g. ibrahim_17"></label><small id="uhint">Small letters, numbers, dots and underscores.</small>
 <label>Name<input id="dname" required maxlength="40" autocomplete="name"></label>
@@ -119,38 +122,36 @@ body:has(#profile[open]){overflow:hidden}
 <label>Bio (optional)<input id="bio" maxlength="150"></label>
 <button class="main">Save profile</button><button type="button" id="sx">Log out</button></form></dialog>
 <dialog id="profile"><button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M10 2h4l.5 3 2 1.2 2.8-1.1 2 3.4-2.3 2v2.4l2.3 2-2 3.4-2.8-1.1-2 1.2-.5 3h-4l-.5-3-2-1.2-2.8 1.1-2-3.4 2.3-2v-2.4l-2.3-2 2-3.4 2.8 1.1 2-1.2z"/></svg></button><button id="px" aria-label="Close">✕</button>
-<div class="phead"><div id="big"></div><h2 id="pname"></h2><p id="puser"></p><p id="pbio"></p><p id="pmail"></p><p id="pstats"></p></div>
-<div class="pbody" id="pmain">
-<div class="grid" id="counts"></div><button id="people">Find readers and friends</button><h3>Streak</h3><div class="grid" id="pnums"></div>
-<h3>Reading goals</h3><div class="grid" id="rings"></div>
-<h3>Last 5 weeks</h3><div id="cal"></div>
-<h3>Badges</h3><div class="grid" id="badges"></div>
-<h3>Leaderboard</h3><label>Period <select id="period"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="0">All time</option></select></label><div id="board" aria-live="polite"></div>
-<h3>Reading circles</h3><p id="chint" role="status"></p><div id="circles"></div>
+<div class="phead"><div id="big"></div><h2 id="pname"></h2><p id="puser"></p><p id="pbio"></p><p id="pmail"></p><p id="pstats"></p><div id="counts"></div></div>
+<div class="pbody" id="pmain"><button id="people" class="main">Find readers and friends</button>
+<nav id="ptabs"><button data-p="t1" class="on">Progress</button><button data-p="t2">Community</button><button data-p="t3">Library</button></nav>
+<div class="tabp" id="t1"><section class="pc "><h3>Streak</h3><div class="grid" id="pnums"></div></section>
+<section class="pc "><h3>Today’s goal</h3><div class="grid" id="rings"></div></section>
+<section class="pc "><h3>Last 5 weeks</h3><div id="cal"></div></section>
+<section class="pc "><h3>Badges</h3><div class="grid" id="badges"></div></section>
+</div><div class="tabp" id="t2" hidden><section class="pc "><h3>Leaderboard</h3><label>Period <select id="period"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="0">All time</option></select></label><div id="board" aria-live="polite"></div></section>
+<section class="pc "><h3>Reading circles</h3><p id="chint" role="status"></p><div id="circles"></div>
 <form id="cjoin"><input id="ccode" placeholder="Invite code" required maxlength="12" autocomplete="off"><button>Join circle</button></form>
 <form id="cnew"><input id="cname" placeholder="New circle name" required maxlength="40"><select id="cbook" aria-label="Book to read" required></select><button class="main">Create circle</button></form>
-<small>Members of a circle see your name, photo, page in the shared book and last 7 days of reading time, even if your profile is private.</small>
-<h3>My private notes</h3><button id="allnotes">Open my notes</button>
-<h3>My books</h3><div id="mybooks"></div>
-<h3>Bookmarks on this device</h3><div id="mymarks"></div>
-</div>
-<div class="pbody" id="pfr" hidden><button id="fback">‹ Back to profile</button><h2>Friends</h2><p id="fhint" role="status"></p>
-<form id="fform"><input id="fq" placeholder="Search by name or username" minlength="2" maxlength="40" required><button class="main">Search</button></form>
-<div id="fview"></div>
+<small>Circle members see your name, photo, page in the shared book and last 7 days of reading time, even if your profile is private.</small></section>
+</div><div class="tabp" id="t3" hidden><section class="pc "><h3>Continue a book</h3><div id="mybooks"></div></section>
+<section class="pc "><h3>Bookmarks on this device</h3><div id="mymarks"></div></section>
+<section class="pc "><h3>Private notes</h3><button id="allnotes" class="main">Open my notes</button></section>
+</div></div>
+<div class="pbody" id="pfr" hidden><button id="fback" class="back">‹ Profile</button><h2>Friends</h2><p id="fhint" role="status"></p>
+<form id="fform"><input id="fq" placeholder="Search by name or username" minlength="2" maxlength="40" required><button class="main">Search</button></form><div id="fview"></div>
 <div class="row" id="ftabs"><button data-t="friends">Friends</button><button data-t="followers">Followers</button><button data-t="following">Following</button><button data-t="requests">Requests</button></div><div id="flist"></div></div>
-<div class="pbody" id="pset" hidden><button id="pback">‹ Back to profile</button><h2>Settings</h2>
-<h3>Account</h3><button id="edit" class="main">Edit profile</button>
-<button id="pic">Change photo</button><div id="picbox" hidden><p id="pichint" role="status"></p>
-<label class="main up">Upload my photo<input id="picfile" type="file" accept="image/jpeg,image/png,image/webp" hidden></label>
-<div id="presets"></div><button id="picoff">Remove photo</button></div>
-<h3>Privacy</h3><label>Who can see my profile <select id="vis"><option value="public">Public</option><option value="private">Private</option></select></label>
-<label>Show my name and reading time <input type="checkbox" id="join"></label>
-<p id="vishint" role="status"></p>
-<h3>Two-step login</h3><p id="tstat" role="status"></p><button id="tbtn" hidden></button>
-<form id="tset" hidden><img id="qr" alt="QR code for your authenticator app" width="200" height="200" style="margin:auto;background:#fff;padding:8px"><small id="secret" style="overflow-wrap:anywhere"></small><input id="tcode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="6-digit code"><button class="main">Confirm</button></form>
-<h3>Safety</h3><label>Let people find me in search <input type="checkbox" id="findme"></label><p id="shint" role="status"></p>
-<h3>Blocked readers</h3><div id="blocked"></div><h3>Reading</h3><label>Daily goal <select id="goal"><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option></select></label>
-<label>Reading theme <select id="theme"><option value="">Light</option><option value="sepia">Sepia</option><option value="dark">Dark</option></select></label><h3>Delete account</h3><button id="delme" style="color:#b3261e">Delete my account</button><h3>More</h3><a id="admin" href="admin.html" hidden>Open admin page</a><button id="out">Log out</button></div></dialog><dialog id="notes"><h2 id="ntitle"></h2><p id="nhint" role="status"></p>
+<div class="pbody" id="pset" hidden><button id="pback" class="back">‹ Profile</button><h2>Settings</h2>
+<section class="pc "><h3>Account</h3><button id="edit" class="main">Edit profile</button><button id="pic">Change photo</button><div id="picbox" hidden><p id="pichint" role="status"></p>
+<label class="main up">Upload my photo<input id="picfile" type="file" accept="image/jpeg,image/png,image/webp" hidden></label><div id="presets"></div><button id="picoff">Remove photo</button></div></section>
+<section class="pc "><h3>Privacy</h3><label>Who can see my profile <select id="vis"><option value="public">Public</option><option value="private">Private</option></select></label><label>Show me on the leaderboard <input type="checkbox" id="join"></label><label>Let people find me in search <input type="checkbox" id="findme"></label><p id="vishint" role="status"></p><p id="shint" role="status"></p></section>
+<section class="pc "><h3>Two-step login</h3><p id="tstat" role="status"></p><button id="tbtn" hidden></button>
+<form id="tset" hidden><img id="qr" alt="QR code for your authenticator app" width="200" height="200"><small id="secret"></small><input id="tcode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="6-digit code"><button class="main">Confirm</button></form></section>
+<section class="pc "><h3>Reading</h3><label>Daily goal <select id="goal"><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option></select></label><label>Theme <select id="theme"><option value="">Light</option><option value="sepia">Sepia</option><option value="dark">Dark</option></select></label></section>
+<section class="pc "><h3>Blocked readers</h3><div id="blocked"></div></section>
+<section class="pc "><h3>Session</h3><a id="admin" href="admin.html" hidden>Open admin page</a><button id="out">Log out</button></section>
+<section class="pc danger"><h3>Delete account</h3><small>This removes your account, notes and streaks for good.</small><button id="delme">Delete my account</button></section>
+</div></dialog><dialog id="notes"><h2 id="ntitle"></h2><p id="nhint" role="status"></p>
 <form id="lock"><input id="np" type="password" minlength="8" required placeholder="Notes passphrase" autocomplete="off"><input id="np2" type="password" placeholder="Type it again" autocomplete="off"><button class="main">Unlock</button></form>
 <div id="open"><textarea id="ntext" maxlength="4000" rows="5" placeholder="Write your reflection"></textarea><button id="nsave" class="main">Save note</button><div id="nlist"></div></div>
 <button id="nx">Close</button></dialog><dialog id="mfa"><h2>Two-step login</h2><p id="mhint" role="status">Enter the 6-digit code from your authenticator app.</p>
@@ -515,7 +516,7 @@ function showMe(){const n=myName(),first=[...n][0].toUpperCase();$("av").textCon
 const dayKey=d=>d.toLocaleDateString("en-CA"),timeKey=()=>"wol-time-"+user.id;
 function el(box,tag,text,cls){const e=document.createElement(tag);e.textContent=text;e.className=cls||"";box.append(e);return e}
 async function openProfile(){
- if(!user||$("av").hidden)return;showMe();settings(false);$("profile").showModal();$("profile").scrollTop=0;
+ if(!user||$("av").hidden)return;showMe();settings(false);tabTo("t1");$("profile").showModal();$("profile").scrollTop=0;
  $("goal").value=me?.goal_minutes||store("wol-goal-"+user.id)||10;
  const mine=()=>db.from("reading_days");
  let [d,p]=await Promise.all([mine().select("day,seconds").eq("user_id",user.id),db.from("progress").select("book_id,page").eq("user_id",user.id)]);
@@ -562,6 +563,8 @@ $("picfile").onchange=async()=>{
  const c=document.createElement("canvas"),g=c.getContext("2d"),side=Math.min(img.width,img.height);c.width=c.height=200;
  g.fillStyle="#fff";g.fillRect(0,0,200,200);g.drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,200,200);img.close();
  savePic(c.toDataURL("image/jpeg",.85))};
+for(const b of $("ptabs").children)b.onclick=()=>tabTo(b.dataset.p);
+function tabTo(id){for(const b of $("ptabs").children){b.className=b.dataset.p===id?"on":"";$(b.dataset.p).hidden=b.dataset.p!==id}}
 function settings(on,friends){$("pmain").hidden=on||!!friends;$("pset").hidden=!on;$("pfr").hidden=!friends;$("profile").classList.toggle("set",on||!!friends);$("profile").scrollTop=0}
 $("gear").onclick=()=>settings(true);$("pback").onclick=()=>settings(false);
 function showVis(){const pub=me?.is_public!==false;$("vis").value=pub?"public":"private";$("join").disabled=!pub;
