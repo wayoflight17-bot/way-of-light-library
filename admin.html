@@ -26,7 +26,9 @@ canvas{display:block;width:100%;max-width:720px;margin:auto;background:#fff;touc
 <p id="msg" role="status">Checking access…</p>
 <form id="login" hidden><h2>Admin login</h2><input id="email" type="email" placeholder="Email" autocomplete="username" required><input id="pass" type="password" placeholder="Password" autocomplete="current-password" required><button class="main">Log in</button></form>
 <section id="panel" hidden><p id="stats"></p>
-<h2>Add a book</h2><form id="add"><input id="title" placeholder="Title" required><input id="author" placeholder="Author"><select id="alang"></select><input id="file" type="file" accept="application/pdf" required><button class="main">Upload book</button></form>
+<h2>Add a book</h2><form id="add"><input id="title" placeholder="Title" required><input id="author" placeholder="Author"><select id="alang"></select><input id="file" type="file" accept="application/pdf"><select id="where"><option value="gh">GitHub (public, for many readers)</option><option value="sb">Supabase (private)</option></select>
+<input id="token" type="password" placeholder="GitHub access key (saved on this device)" autocomplete="off"><button type="button" id="forget">Forget saved key</button><button class="main">Upload book</button></form>
+<h2>Word list</h2><form id="wf"><p>A CSV file with one word per line: roman,correct script</p><select id="wl"><option value="ur">Roman Urdu</option><option value="ar">Roman Arabic</option></select><input id="wfile" type="file" accept=".csv,.txt" required><button class="main">Upload words</button></form>
 <h2>Books</h2><div id="manage"></div></section></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -51,7 +53,7 @@ async function load(){
  $("stats").textContent="";for(const t of [books.length+" books",mb.toFixed(1)+" MB of 1024 MB used",r.error?"":new Set(r.data.map(x=>x.user_id)).size+" readers in 7 days"])if(t)el("span",$("stats"),{textContent:t});
  for(const b of books.filter(x=>!x.cover)){
   say("Making cover for "+b.title+"…");
-  try{const cover=await coverOf(check(await db.storage.from("books").download(b.path)));check(await db.from("books").update({cover}).eq("id",b.id));b.cover=cover;say()}catch(e){say("Could not make a cover for "+b.title)}}
+  try{const cover=await coverOf(b.path.startsWith("books/")?await (await fetch(encodeURI(b.path))).blob():check(await db.storage.from("books").download(b.path)));check(await db.from("books").update({cover}).eq("id",b.id));b.cover=cover;say()}catch(e){say("Could not make a cover for "+b.title)}}
  $("manage").textContent="";
  for(const b of books){
   const row=el("div",$("manage"),{className:"row"});
@@ -60,12 +62,40 @@ async function load(){
   const set=async v=>{check(await db.from("books").update(v).eq("id",b.id));say("Saved.");load()};
   el("button",row,{textContent:"Save",onclick:()=>set({title:t.value.trim()||b.title,author:a.value})});
   el("button",row,{textContent:b.published?"Hide":"Publish",onclick:()=>set({published:!b.published})});
-  el("button",row,{textContent:"Delete",onclick:async()=>{if(!confirm("Delete "+b.title+"?"))return;check(await db.storage.from("books").remove([b.path]));check(await db.from("books").delete().eq("id",b.id));load()}})}}
-$("add").onsubmit=async e=>{e.preventDefault();say("Uploading…");const language=$("alang").value,path=crypto.randomUUID()+".pdf";
- const cover=await coverOf($("file").files[0]).catch(()=>null);
- check(await db.storage.from("books").upload(path,$("file").files[0],{contentType:"application/pdf"}));
+  el("button",row,{textContent:"Delete",onclick:async()=>{if(!confirm("Delete "+b.title+"?"))return;if(!b.path.startsWith("books/"))check(await db.storage.from("books").remove([b.path]));else if(getKey()){const f=await gh(b.path,"GET");await gh(b.path,"DELETE",{message:"Remove book",sha:f.sha})}else return say("Paste your GitHub access key and upload once, or delete the file on GitHub first.");check(await db.from("books").delete().eq("id",b.id));load()}})}}
+$("wf").onsubmit=async e=>{e.preventDefault();say("Reading words…");
+ const lang=$("wl").value,map=new Map();
+ for(const line of (await $("wfile").files[0].text()).split(/\r?\n/)){const [w,...c]=line.split(",");const word=(w||"").replace(/^\uFEFF/,"").trim().toLowerCase().replace(/-/g,""),correct=c.join(",").trim();
+  if(/^[a-z'’]+$/.test(word)&&/[\u0600-\u06FF]/.test(correct))map.set(word,{word,lang,correct})}
+ const rows=[...map.values()];if(!rows.length)return say("No usable lines found. Save the file as CSV UTF-8.");
+ for(let i=0;i<rows.length;i+=500){check(await db.from("words").upsert(rows.slice(i,i+500)));say("Saved "+Math.min(i+500,rows.length)+" of "+rows.length+" words.")}
+ e.target.reset()};
+const repo=()=>"https://api.github.com/repos/"+location.hostname.split(".")[0]+"/"+location.pathname.split("/")[1]+"/contents/";
+const getKey=()=>{try{return localStorage.getItem("wol-gh")||""}catch(e){return""}};
+const gh=async(path,method,body)=>{const r=await fetch(repo()+path,{method,cache:"no-store",headers:{Authorization:"Bearer "+getKey(),Accept:"application/vnd.github+json"},body:body&&JSON.stringify(body)});
+ if(!r.ok){say("GitHub said: "+((await r.json().catch(()=>({}))).message||r.status));throw r.status}return r.json()};
+$("token").value=getKey();
+$("where").onchange=()=>$("token").hidden=$("forget").hidden=$("where").value!=="gh";
+$("forget").onclick=()=>{try{localStorage.removeItem("wol-gh")}catch(e){}$("token").value="";say("Key removed from this device.")};
+const base64=file=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(",")[1]);r.onerror=no;r.readAsDataURL(file)});
+$("add").onsubmit=async e=>{e.preventDefault();
+ const language=$("alang").value,file=$("file").files[0],github=$("where").value==="gh";
+ if(!file)return say("Choose a PDF.");
+ if(github){const t=$("token").value.trim();if(!t)return say("Paste your GitHub access key first.");
+  if(file.size>25*1048576)return say("This PDF is over 25 MB. Compress it first.");
+  try{localStorage.setItem("wol-gh",t)}catch(x){}}
+ say("Uploading…");
+ const cover=await coverOf(file).catch(()=>null);
+ let path=crypto.randomUUID()+".pdf";
+ if(github){
+  const slug=$("title").value.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"book";
+  path="books/"+slug+"-"+path.slice(0,6)+".pdf";
+  await gh(path,"PUT",{message:"Add book",content:await base64(file)});
+ }else check(await db.storage.from("books").upload(path,file,{contentType:"application/pdf"}));
  const r=await db.from("books").insert({title:$("title").value,author:$("author").value,language,cover,dir:["Arabic","Urdu"].includes(language)?"rtl":"ltr",path});
- if(r.error)await db.storage.from("books").remove([path]);check(r);e.target.reset();say("Book added.");load()};
+ if(r.error&&!github)await db.storage.from("books").remove([path]);
+ check(r);e.target.reset();$("token").value=getKey();$("where").onchange();
+ say(github?"Book added. It can be opened in a few minutes, once GitHub publishes it.":"Book added.");load()};
 async function start(){
  const {data}=await db.auth.getSession();$("panel").hidden=true;$("out").hidden=!data.session;$("login").hidden=!!data.session;
  if(!data.session)return say();
